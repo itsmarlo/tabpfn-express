@@ -9,10 +9,10 @@
   "target": "Changed arrival minus planned arrival, in minutes; negative means early",
   "features": [
     "service",
-    "station",
     "scheduled_hour",
+    "scheduled_minute",
     "weekday",
-    "month"
+    "day_of_month"
   ],
   "training_rows": 800,
   "query_rows": 20,
@@ -23,6 +23,6 @@
   "training_end": "2024-12-23 20:22",
   "query_start": "2024-12-24 00:53",
   "query_end": "2024-12-24 20:32",
-  "changes": "Station/type filtering, cancellation/missing timestamp exclusion, stop-ID deduplication, schedule feature derivation, temporal split, deterministic sampling, query outcome masking. Truth is stored separately for evaluation.",
+  "changes": "Station/type filtering, cancellation/missing timestamp exclusion, stop-ID deduplication, scheduled-hour/minute, weekday and day-of-month derivation, temporal split, deterministic sampling, query outcome masking. Truth is stored separately for evaluation.",
   "limitations": "Retrospective backtest, not live data. Changed timestamps are archived API observations, not independently verified final arrivals. One station, one month, selected observed noncancelled stops; not representative of all German trains. Cancellations are excluded, never labelled on time."
 }

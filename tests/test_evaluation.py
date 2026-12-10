@@ -29,3 +29,24 @@ def test_evaluation_refuses_incomplete_prediction_sets():
     truth = pd.DataFrame({"stop_id": ["a"], "arrival_delay_minutes": [5.0]})
     with pytest.raises(ValueError, match="exactly"):
         evaluate_result({"route": "prediction", "backend": "TabPFN", "rows": []}, data, truth)
+
+
+def test_group_baselines_use_only_training_rows():
+    data = pd.DataFrame(
+        {
+            "stop_id": ["old1", "old2", "eve"],
+            "service": ["ICE 1", "ICE 2", "ICE 1"],
+            "scheduled_hour": [9, 10, 9],
+            "arrival_delay_minutes": [2.0, 20.0, None],
+        }
+    )
+    truth = pd.DataFrame({"stop_id": ["eve"], "arrival_delay_minutes": [3.0]})
+    result = {
+        "route": "prediction",
+        "backend": "TabPFN",
+        "rows": [{"input": {"stop_id": "eve"}, "predicted_value": 3.0}],
+    }
+    scores = evaluate_result(result, data, truth)
+    assert scores["service_median_mae_minutes"] == 1.0
+    assert scores["scheduled_hour_median_mae_minutes"] == 1.0
+    assert scores["best_baseline_mae_minutes"] == 1.0

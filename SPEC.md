@@ -25,6 +25,10 @@ Acceptance criteria:
 - Missing labels, inadequate context, and provider failures produce useful errors.
 - CLI returns a readable answer and optionally writes the full JSON evidence.
 - Automated tests need neither credentials nor a model download; live checks are separate.
+- A retrospective rail buffer question returns an exact recorded-data lookup beside
+  a ranked, explicitly uncalibrated q90-based planning decision.
+- Repeated chronological evaluation compares TabPFN against overall, service and
+  hour median baselines trained only on prior arrivals.
 
 Implementation order: validated lookup engine → prediction executor → Ollama planner
 and CLI → real rail dataset, Santa story, live verification, evaluation and documentation.

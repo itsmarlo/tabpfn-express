@@ -40,7 +40,19 @@ def main() -> int:
             args.output.write_text(serialized + "\n")
         print(f"Route: {result['route']} — {result['reason']}")
         print(result["answer"])
-        if "rows" in result:
+        if "decision_report" in result:
+            report = result["decision_report"]
+            lookup = report["historical_lookup"]
+            print(report["as_of"])
+            print(
+                f"Recorded history: {lookup['recorded_arrivals']} arrivals, "
+                f"mean {lookup['mean_delay_minutes']:.1f} min, "
+                f"median {lookup['median_delay_minutes']:.1f} min, "
+                f"p90 {lookup['p90_delay_minutes']:.1f} min."
+            )
+            print(report["policy"])
+            print(pd.DataFrame(report["trains"]).drop(columns=["stop_id"]).to_string(index=False))
+        if "rows" in result and "decision_report" not in result:
             print(pd.json_normalize(result["rows"]).to_string(index=False))
         if "caveat" in result:
             print(result["caveat"])
