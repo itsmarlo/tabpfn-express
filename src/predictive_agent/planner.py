@@ -9,6 +9,7 @@ import pandas as pd
 from pydantic import BaseModel, ValidationError
 
 from predictive_agent.agent import Plan, records
+from predictive_agent.rail_data import FEATURES as RAIL_FEATURES
 
 SYSTEM = """You plan questions over ONE table. Return only a JSON plan matching the schema.
 Choose lookup when recorded values answer the question (even if it says 'predict'
@@ -130,6 +131,14 @@ class OllamaPlanner:
         )
         if plan.route != decision.route:
             raise ValueError("The LLM changed its routing decision. Rephrase the question.")
+        if plan.route == "prediction":
+            # Missing-target rows are already selected by the executor. A model
+            # sometimes adds a target filter that can discard those rows.
+            filters = [item for item in plan.filters if item.column != plan.target]
+            updates = {"filters": filters}
+            if plan.target == "arrival_delay_minutes" and set(RAIL_FEATURES).issubset(data.columns):
+                updates["features"] = RAIL_FEATURES
+            plan = plan.model_copy(update=updates)
         return plan
 
     def _chat(self, question: str, summary: dict, schema: dict, instruction: str) -> dict:

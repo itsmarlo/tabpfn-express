@@ -28,7 +28,7 @@ def evaluate_result(result: dict, data: pd.DataFrame, truth: pd.DataFrame) -> di
         "tabpfn_mae_minutes": float(np.abs(predictions - joined).mean()),
         "baseline_mae_minutes": float(np.abs(median - joined).mean()),
         "training_median_minutes": median,
-        "note": "Small retrospective Christmas Eve sample, not a live forecast.",
+        "note": "Retrospective holdout, not a live forecast.",
     }
     for column in ("service", "scheduled_hour"):
         if column in data.columns:
