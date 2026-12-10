@@ -1,0 +1,148 @@
+# TabPFN Express 🎅🚆
+
+**An LLM agent that knows when to check the timetable and when to call TabPFN.**
+
+It is December 23, and the sleigh is in the workshop. Again.
+
+“We have a rail network,” Santa says. “How hard can this be?”
+
+He books Deutsche Bahn for the gift deliveries. The elves pack the presents into
+suitcases. Rudolph, temporarily promoted to Head of Ground Logistics, opens a
+spreadsheet of train arrivals.
+
+Santa points at Berlin Hauptbahnhof. “How late have these trains actually been?”
+
+That is a lookup. Rudolph's agent reads the recorded delays and calculates the
+average. No prediction needed.
+
+“And what about the Christmas Eve journeys whose delays we don't know yet?”
+
+That is a prediction. The agent sends the earlier journeys to TabPFN, estimates
+the missing arrival delays, and shows Santa which estimates came from which rows.
+
+Santa studies the results. Then he adds some buffer time and calls the sleigh mechanic.
+
+Built for [Prior Labs Advent, day 10](https://platform.priorlabs.ai/advent/day/10).
+The story is fictional; the primary demo uses real historical Deutsche Bahn data.
+
+## Run it
+
+Requires Python 3.12 or 3.13, [uv](https://docs.astral.sh/uv/), and a running
+[Ollama](https://ollama.com/) instance. The local model makes the routing decision;
+the Prior Labs API runs TabPFN predictions.
+
+```bash
+uv sync --python 3.12 --no-editable
+ollama pull qwen3.5
+# Start `ollama serve` in another terminal if Ollama is not already running.
+```
+
+Create `.env.local` using `.env.example` if you do not already have it. Set
+`TABPFN_TOKEN` there using your [Prior Labs API token](https://platform.priorlabs.ai/account/api-keys).
+The file is ignored by version control. `OLLAMA_MODEL` and `OLLAMA_HOST` are optional.
+No OpenAI key is required.
+
+```bash
+# Lookup: exact calculation over the 800 recorded sample arrivals.
+uv run --no-editable bahn-agent data/rail.csv \
+  "What was the average recorded arrival delay at Berlin Hbf?"
+
+# Prediction: the LLM chooses regression; TabPFN estimates 20 missing outcomes.
+uv run --no-editable bahn-agent data/rail.csv \
+  "Predict arrival delay in minutes for the held-out Christmas Eve trains." \
+  --output results/christmas_eve.json
+
+# Filter to a service that appears in the CSV.
+uv run --no-editable bahn-agent data/rail.csv \
+  "What was the average recorded delay for ICE 1008?"
+```
+
+The CLI prints the route, explanation, answer and prediction table. `--output`
+saves the complete validated plan and results. Model/provider failures exit with
+code 1; requests that need clarification return a clarification answer.
+
+## How it works
+
+```text
+question + one CSV
+        │
+        ▼
+Ollama LLM → validated JSON plan
+        ├── lookup      → pandas filters / aggregation → exact recorded answer
+        ├── prediction  → TabPFN fit + predict         → estimates + row evidence
+        └── clarify     → explain what information is missing
+```
+
+The LLM receives column types, missing counts, ranges, category examples and a few
+sample rows. It first classifies the question, then builds a plan under a
+route-specific JSON schema requiring explicit prediction features. Python validates
+the plan and performs the calculation. The final
+answer is rendered from tool results; there is no second LLM call inventing numbers.
+No model-generated code is executed.
+
+TabPFN regression estimates numeric values. Classification uses `TabPFNClassifier`
+and returns probabilities when the CSV has a suitable categorical target. The rail
+demo uses regression: predicted minutes are not calibrated probabilities of delay.
+
+For another CSV, include labelled historical rows and query rows whose target is
+blank. All prediction features must already be known for those query rows. The
+agent does not invent a future timetable, weather, or missing target definitions.
+It handles basic row selection and aggregations, not joins or arbitrary analysis.
+Large category vocabularies and complicated questions may require clarification.
+
+## Real data and honest evaluation
+
+The included [rail.csv](data/rail.csv) is derived from
+[piebro/deutsche-bahn-data](https://huggingface.co/datasets/piebro/deutsche-bahn-data),
+collected from the Deutsche Bahn Timetables API and published under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit: Deutsche Bahn
+and dataset maintainer `piebro`. Preparation changes and the raw-file checksum
+are recorded in [rail_metadata.json](data/rail_metadata.json).
+
+- **Grain:** one observed, noncancelled ICE arrival per stop at Berlin Hbf.
+- **Context:** 800 sampled arrivals from December 1–23, 2024.
+- **Query:** 20 sampled arrivals on December 24, 2024, with outcomes hidden.
+- **Target:** changed arrival timestamp minus planned arrival timestamp, in minutes.
+- **Features:** service, station, scheduled hour, weekday and month.
+
+These are retrospective predictions for a historical Christmas Eve. The dataset
+contains no live timetable, and the Santa story adds no fabricated train records.
+Actual/changed timestamps, cancellations and delay proxies are excluded from model
+features. Cancellations are excluded from this arrival-delay task, never counted
+as on-time arrivals. Changed times are archived API observations, not independently
+verified final arrival times. A small sample at one station cannot establish
+performance across Germany or predict December 2026 conditions.
+
+Rebuild the included sample (downloads one monthly Parquet file, around 60 MB):
+
+```bash
+uv run --no-editable python scripts/prepare_rail_data.py
+```
+
+The separate `rail_holdout_truth.csv` contains the masked outcomes for scoring.
+It is never loaded by the agent. After generating a prediction JSON, score it with:
+
+```bash
+uv run --no-editable python scripts/evaluate.py results/christmas_eve.json
+```
+
+The scorer compares TabPFN MAE with a training-median baseline and reports the
+sample size. The verified run on these 20 held-out arrivals produced **8.88 minutes
+MAE for TabPFN**, versus **5.60 minutes for the training-median baseline**. TabPFN
+did not beat that baseline. This demonstrates routing and model integration;
+strong delay forecasting would need better features and broader evaluation.
+
+The CSV stays local for lookups and local LLM planning. Predictions send the
+selected feature columns and training target to the Prior Labs API.
+
+## Development
+
+```bash
+uv run --no-editable pytest -q
+uv run --no-editable ruff check .
+uv run --no-editable ruff format --check .
+```
+
+Tests cover deterministic lookups, routing integration, invalid plans, leakage
+checks, regression, classification, provider errors, and rail-data preparation.
+They use test doubles at external model boundaries and require no tokens.
