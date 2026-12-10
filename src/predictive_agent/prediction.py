@@ -29,6 +29,8 @@ def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_mod
         raise ValueError("Choose a nonempty list of unique features.")
     if plan.target in plan.features:
         raise ValueError("The target cannot appear in the features (target leakage).")
+    if any(item.column == plan.target for item in plan.filters):
+        raise ValueError("Prediction filters cannot use the missing target column.")
     require_columns(data, [plan.target, *plan.features])
     labelled = data[plan.target].notna()
     train = data.loc[labelled]

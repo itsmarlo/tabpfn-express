@@ -145,14 +145,14 @@ uv run --no-editable python scripts/evaluate.py results/christmas_eve.json
 ```
 
 The scorer compares TabPFN MAE with training-only overall, service and hour median
-baselines and reports the sample size. On the included 20 arrivals, those baselines
-score **5.60**, **6.10** and **5.625** minutes MAE respectively. The previously
-verified TabPFN run scored **8.88 minutes MAE**; it did not beat the best baseline.
-That score was obtained with the original feature set; the current sample adds
-scheduled minute and day of month, and drops constant station and month features.
-The new feature set has not been scored against TabPFN. Model quality remains
-unproven for buffer planning, so use the ranked table as a demo
-of a transparent decision workflow rather than evidence of accurate forecasts.
+baselines and reports the sample size. With the current feature set, a live run on
+the 20 Christmas Eve arrivals scored **6.81 minutes MAE** for TabPFN versus
+**5.60** for the best simple baseline. The three earlier chronological folds
+cover 118 arrivals: TabPFN's row-weighted MAE was **9.75** versus **6.84** for
+the overall training-median baseline. It beat the best simple baseline on one
+of three fold dates. See [LIVE_RESULTS.md](LIVE_RESULTS.md) for the full readout.
+Use the ranked table as a demo of a transparent decision workflow rather than
+evidence of accurate forecasts.
 
 Run a broader chronological check on December 8, 15 and 22 using all recorded
 arrivals on each day (40, 41 and 37 rows in the included sample):
@@ -162,8 +162,8 @@ uv run --no-editable python scripts/backtest.py
 ```
 
 Each fold trains only on earlier recorded arrivals and reports TabPFN MAE against
-the same three simple baselines. This makes three additional hosted TabPFN calls;
-the script needs a token and has not been run as part of this repository update.
+the same three simple baselines. This makes three additional hosted TabPFN calls
+and needs a token in `.env.local` or the environment.
 
 The CSV stays local for lookups and local LLM planning. Predictions send the
 selected feature columns and training target to the Prior Labs API.
@@ -175,6 +175,9 @@ uv run --no-editable pytest -q
 uv run --no-editable ruff check .
 uv run --no-editable ruff format --check .
 ```
+
+If you edit source after installing with `--no-editable`, rebuild the local wheel
+with `uv sync --no-editable --reinstall-package bahncast` before rerunning the CLI.
 
 Tests cover deterministic lookups, routing integration, invalid plans, leakage
 checks, regression, classification, provider errors, and rail-data preparation.
