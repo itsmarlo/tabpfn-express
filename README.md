@@ -108,7 +108,7 @@ agent does not invent a future timetable, weather, or missing target definitions
 It handles basic row selection and aggregations, not joins or arbitrary analysis.
 Large category vocabularies and complicated questions may require clarification.
 
-## Real data and honest evaluation
+## Real data and evaluation
 
 The included [rail.csv](data/rail.csv) is derived from
 [piebro/deutsche-bahn-data](https://huggingface.co/datasets/piebro/deutsche-bahn-data),
