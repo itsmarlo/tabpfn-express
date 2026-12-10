@@ -55,11 +55,22 @@ uv run --no-editable bahn-agent data/rail.csv \
 # Filter to a service that appears in the CSV.
 uv run --no-editable bahn-agent data/rail.csv \
   "What was the average recorded delay for ICE 1008?"
+
+# Decision demo: retrospective 2024 Christmas Eve buffer planning.
+uv run --no-editable bahn-agent data/rail.csv \
+  "Which Christmas Eve trains need extra delivery buffer?" \
+  --output results/buffer_decision.json
 ```
 
 The CLI prints the route, explanation, answer and prediction table. `--output`
 saves the complete validated plan and results. Model/provider failures exit with
 code 1; requests that need clarification return a clarification answer.
+
+For the buffer question, the output also shows the exact historical mean and
+median beside a ranked decision table. The decision rule starts with a 10-minute
+planning buffer and raises it to the rounded-up TabPFN q90 delay estimate when
+larger. This is a retrospective December 2024 exercise. The q90 is a model
+quantile, not a calibrated on-time probability or a live travel guarantee.
 
 ## How it works
 
@@ -83,6 +94,13 @@ No model-generated code is executed.
 TabPFN regression estimates numeric values. Classification uses `TabPFNClassifier`
 and returns probabilities when the CSV has a suitable categorical target. The rail
 demo uses regression: predicted minutes are not calibrated probabilities of delay.
+Before a hosted fit, the executor checks the selected target, task, feature count,
+training row count and whether query feature values are missing. It reports these
+checks in `preflight`. The local ceiling is 1 million training rows and 20,000
+features; the client validates the selected hosted model's current limits, which
+may be stricter. See the [client size-limit documentation](https://github.com/PriorLabs/tabpfn-client#size-limitations).
+When supported, regression rows include q10 and q90 model quantiles. They have not
+been calibrated on a separate validation set.
 
 For another CSV, include labelled historical rows and query rows whose target is
 blank. All prediction features must already be known for those query rows. The
@@ -103,7 +121,7 @@ are recorded in [rail_metadata.json](data/rail_metadata.json).
 - **Context:** 800 sampled arrivals from December 1–23, 2024.
 - **Query:** 20 sampled arrivals on December 24, 2024, with outcomes hidden.
 - **Target:** changed arrival timestamp minus planned arrival timestamp, in minutes.
-- **Features:** service, station, scheduled hour, weekday and month.
+- **Features:** service, scheduled hour/minute, weekday and day of month.
 
 These are retrospective predictions for a historical Christmas Eve. The dataset
 contains no live timetable, and the Santa story adds no fabricated train records.
@@ -126,11 +144,26 @@ It is never loaded by the agent. After generating a prediction JSON, score it wi
 uv run --no-editable python scripts/evaluate.py results/christmas_eve.json
 ```
 
-The scorer compares TabPFN MAE with a training-median baseline and reports the
-sample size. The verified run on these 20 held-out arrivals produced **8.88 minutes
-MAE for TabPFN**, versus **5.60 minutes for the training-median baseline**. TabPFN
-did not beat that baseline. This demonstrates routing and model integration;
-strong delay forecasting would need better features and broader evaluation.
+The scorer compares TabPFN MAE with training-only overall, service and hour median
+baselines and reports the sample size. On the included 20 arrivals, those baselines
+score **5.60**, **6.10** and **5.625** minutes MAE respectively. The previously
+verified TabPFN run scored **8.88 minutes MAE**; it did not beat the best baseline.
+That score was obtained with the original feature set; the current sample adds
+scheduled minute and day of month, and drops constant station and month features.
+The new feature set has not been scored against TabPFN. Model quality remains
+unproven for buffer planning, so use the ranked table as a demo
+of a transparent decision workflow rather than evidence of accurate forecasts.
+
+Run a broader chronological check on December 8, 15 and 22 using all recorded
+arrivals on each day (40, 41 and 37 rows in the included sample):
+
+```bash
+uv run --no-editable python scripts/backtest.py
+```
+
+Each fold trains only on earlier recorded arrivals and reports TabPFN MAE against
+the same three simple baselines. This makes three additional hosted TabPFN calls;
+the script needs a token and has not been run as part of this repository update.
 
 The CSV stays local for lookups and local LLM planning. Predictions send the
 selected feature columns and training target to the Prior Labs API.

@@ -90,3 +90,26 @@ def test_insufficient_training_data_is_rejected(data):
     plan = Plan(route="prediction", reason="predict", target="demand", features=["recent"])
     with pytest.raises(ValueError, match="10 labelled"):
         predict(data.iloc[5:], plan)
+
+
+def test_regression_reports_quantiles_and_missing_query_features(data):
+    data.loc[10, "recent"] = None
+
+    class QuantileRegressor(Regressor):
+        def predict(self, x, *, output_type=None, quantiles=None):
+            if output_type == "quantiles":
+                assert quantiles == [0.1, 0.9]
+                return [np.array([10.0, 15.0]), np.array([25.0, 35.0])]
+            return super().predict(x)
+
+    plan = Plan(route="prediction", reason="predict", target="demand", features=["recent"])
+    result = predict(data, plan, model_factory=lambda _: QuantileRegressor())
+    assert result["preflight"]["query_missing_by_feature"] == {"recent": 1}
+    assert result["rows"][0]["model_q90"] == 25.0
+
+
+def test_missing_feature_for_all_query_rows_is_rejected(data):
+    data.loc[10:, "recent"] = None
+    plan = Plan(route="prediction", reason="predict", target="demand", features=["recent"])
+    with pytest.raises(ValueError, match="missing for every"):
+        predict(data, plan, model_factory=lambda _: Regressor())

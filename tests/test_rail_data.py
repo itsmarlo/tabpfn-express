@@ -28,4 +28,6 @@ def test_preparation_deduplicates_stops_and_keeps_outcomes_out_of_features():
     assert "arrival_change_time" not in result
     assert "departure_change_time" not in result
     assert result["scheduled_hour"].tolist() == [10, 10]
+    assert result["scheduled_minute"].tolist() == [0, 0]
+    assert result["day_of_month"].tolist() == [1, 2]
     assert result["travel_date"].tolist() == ["2024-07-01", "2024-07-02"]

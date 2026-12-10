@@ -8,6 +8,11 @@ import pandas as pd
 
 from predictive_agent.agent import Plan, records, require_columns, select
 
+# Broad local guardrails based on hosted TabPFN 3.5. The client checks the
+# selected model against current server limits before sending prediction data.
+MAX_TRAIN_ROWS = 1_000_000
+MAX_FEATURES = 20_000
+
 
 def tabpfn_model(task: str):
     if not os.environ.get("TABPFN_TOKEN"):
@@ -35,8 +40,19 @@ def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_mod
         )
     if len(train) < 10:
         raise ValueError("Provide at least 10 labelled training rows for prediction.")
+    if len(train) > MAX_TRAIN_ROWS or len(plan.features) > MAX_FEATURES:
+        raise ValueError(
+            f"Local TabPFN budget exceeded: at most {MAX_TRAIN_ROWS} training rows "
+            f"and {MAX_FEATURES} features. The hosted model may have stricter limits."
+        )
     if train[plan.features].isna().all().any():
         raise ValueError("Every feature needs at least one observed training value.")
+    missing_query = {name: int(query[name].isna().sum()) for name in plan.features}
+    unavailable = [name for name, count in missing_query.items() if count == len(query)]
+    if unavailable:
+        raise ValueError(
+            "Query feature values are missing for every requested row: " + ", ".join(unavailable)
+        )
     y = train[plan.target]
     if plan.task == "regression":
         if not pd.api.types.is_numeric_dtype(y) or not np.isfinite(y).all():
@@ -71,6 +87,24 @@ def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_mod
             row["probabilities"] = dict(zip(map(str, model.classes_), map(float, probs)))
     elif not np.isfinite(predicted.astype(float)).all():
         raise ValueError("Prediction backend returned nonfinite values.")
+    else:
+        try:
+            quantiles = model.predict(
+                query[plan.features], output_type="quantiles", quantiles=[0.1, 0.9]
+            )
+        except TypeError:
+            quantiles = None  # Older compatible backends may lack quantile output.
+        if quantiles is not None:
+            lower, upper = [np.asarray(level, dtype=float) for level in quantiles]
+            if lower.shape != predicted.shape or upper.shape != predicted.shape:
+                raise ValueError("Prediction backend returned malformed quantiles.")
+            if not np.isfinite(lower).all() or not np.isfinite(upper).all():
+                raise ValueError("Prediction backend returned nonfinite quantiles.")
+            if (lower > upper).any():
+                raise ValueError("Prediction backend returned reversed quantiles.")
+            for row, lo, hi in zip(rows, lower, upper):
+                row["model_q10"] = float(lo)
+                row["model_q90"] = float(hi)
     answer = (
         f"TabPFN predicted {plan.target} for {len(query)} rows using {len(train)} labelled rows."
     )
@@ -93,7 +127,18 @@ def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_mod
         "backend": "TabPFN",
         "training_rows": len(train),
         "query_rows": len(query),
+        "preflight": {
+            "task": plan.task,
+            "training_rows": len(train),
+            "query_rows": len(query),
+            "feature_columns": len(plan.features),
+            "query_missing_by_feature": missing_query,
+            "local_max_training_rows": MAX_TRAIN_ROWS,
+            "local_max_features": MAX_FEATURES,
+            "server_limits": "Validated by tabpfn-client for the selected hosted model",
+        },
         "rows": rows,
-        "caveat": "Model estimates, not guarantees. No held-out quality evaluation was run. "
+        "caveat": "Model estimates, not guarantees. q10/q90 are model quantiles, not "
+        "calibrated coverage. No held-out quality evaluation was run in this request. "
         "Features must be known at prediction time and exclude outcome proxies.",
     }

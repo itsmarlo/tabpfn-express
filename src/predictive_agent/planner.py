@@ -34,7 +34,10 @@ Only set compare_column when comparing predicted demand to numeric stock. For ot
 predictions leave it null. If no suitable missing-target query rows exist, ask for them.
 
 For rail data with arrival_delay_minutes: estimate minutes using regression with target
-arrival_delay_minutes. Features must be service, station, scheduled_hour, weekday, month.
+arrival_delay_minutes. Features must be service, scheduled_hour, scheduled_minute,
+weekday, day_of_month. Station and month are constant in the included sample.
+Questions about which held-out trains need extra delivery buffer are predictions of
+arrival delay. The executor turns model quantiles into a buffer decision report.
 Do not use stop_id, travel_date or scheduled_arrival as model features.
 For a whole calendar date, filter travel_date with eq YYYY-MM-DD. scheduled_arrival
 contains both date and time: never compare it with eq to a date-only value.
