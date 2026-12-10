@@ -113,3 +113,15 @@ def test_missing_feature_for_all_query_rows_is_rejected(data):
     plan = Plan(route="prediction", reason="predict", target="demand", features=["recent"])
     with pytest.raises(ValueError, match="missing for every"):
         predict(data, plan, model_factory=lambda _: Regressor())
+
+
+def test_prediction_rejects_filters_on_missing_target(data):
+    plan = Plan(
+        route="prediction",
+        reason="predict",
+        target="demand",
+        features=["recent"],
+        filters=[{"column": "demand", "op": "ne", "value": 0}],
+    )
+    with pytest.raises(ValueError, match="filters cannot use"):
+        predict(data, plan, model_factory=lambda _: Regressor())

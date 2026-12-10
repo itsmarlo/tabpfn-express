@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
 
 from predictive_agent.agent import Plan
 from predictive_agent.evaluation import evaluate_result
@@ -15,6 +16,7 @@ FOLD_DATES = ("2024-12-08", "2024-12-15", "2024-12-22")
 
 
 def main() -> None:
+    load_dotenv(ROOT / ".env.local", override=False)
     source = pd.read_csv(ROOT / "data/rail.csv")
     recorded = source.loc[source[TARGET].notna()].copy()
     results = []
