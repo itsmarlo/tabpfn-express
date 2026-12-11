@@ -24,7 +24,6 @@ class Plan(BaseModel):
     target: str | None = None
     features: list[str] = Field(default_factory=list)
     task: Literal["regression", "classification"] = "regression"
-    compare_column: str | None = None
 
 
 def require_columns(data: pd.DataFrame, columns: list[str]) -> None:

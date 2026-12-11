@@ -9,10 +9,10 @@
   "target": "Changed arrival minus planned arrival, in minutes; negative means early",
   "features": [
     "service",
-    "station",
+    "destination",
+    "stop_number",
     "scheduled_hour",
-    "weekday",
-    "month"
+    "weekday"
   ],
   "training_rows": 800,
   "query_rows": 20,

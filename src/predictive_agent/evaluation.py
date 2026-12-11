@@ -21,8 +21,11 @@ def evaluate_result(result: dict, data: pd.DataFrame, truth: pd.DataFrame) -> di
     median = float(data[TARGET].dropna().median())
     if not np.isfinite(joined).all() or not np.isfinite(predictions).all():
         raise ValueError("Scoring requires finite predictions and labels.")
+    intervals = np.array([row.get("interval_80", [np.nan, np.nan]) for row in rows], dtype=float)
+    covered = (intervals[:, 0] <= joined) & (joined <= intervals[:, 1])
     return {
         "n": len(ids),
+        "interval_80_coverage": float(covered.mean()) if np.isfinite(intervals).all() else None,
         "tabpfn_mae_minutes": float(np.abs(predictions - joined).mean()),
         "baseline_mae_minutes": float(np.abs(median - joined).mean()),
         "training_median_minutes": median,

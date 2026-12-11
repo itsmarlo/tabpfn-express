@@ -33,6 +33,8 @@ def main():
         "station_name",
         "train_type",
         "train_number",
+        "final_destination_station",
+        "train_line_station_num",
         "arrival_is_canceled",
         "arrival_planned_time",
         "arrival_change_time",

@@ -10,6 +10,8 @@ def test_preparation_deduplicates_stops_and_keeps_outcomes_out_of_features():
             "station_name": ["Berlin Hauptbahnhof"] * 5,
             "train_type": ["ICE"] * 5,
             "train_number": ["101"] * 5,
+            "final_destination_station": ["München Hbf"] * 4 + [None],
+            "train_line_station_num": [7] * 5,
             "arrival_planned_time": pd.to_datetime(
                 ["2024-07-01 10:00"] * 2 + ["2024-07-02 10:00"] * 3
             ),
@@ -27,5 +29,7 @@ def test_preparation_deduplicates_stops_and_keeps_outcomes_out_of_features():
     assert result["service"].tolist() == ["ICE 101", "ICE 101"]
     assert "arrival_change_time" not in result
     assert "departure_change_time" not in result
+    assert result["destination"].tolist() == ["München Hbf", "München Hbf"]
+    assert result["stop_number"].tolist() == [7, 7]
     assert result["scheduled_hour"].tolist() == [10, 10]
     assert result["travel_date"].tolist() == ["2024-07-01", "2024-07-02"]

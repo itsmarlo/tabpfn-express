@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-FEATURES = ["service", "station", "scheduled_hour", "weekday", "month"]
+FEATURES = ["service", "destination", "stop_number", "scheduled_hour", "weekday"]
 TARGET = "arrival_delay_minutes"
 
 
@@ -20,11 +20,13 @@ def prepare_rail(raw: pd.DataFrame) -> pd.DataFrame:
             "stop_id": valid["id"],
             "service": "ICE " + valid["train_number"].astype(str),
             "station": "Berlin Hbf",
+            # Both come from the timetable, so they are known before the train arrives.
+            "destination": valid["final_destination_station"].fillna("unknown"),
+            "stop_number": valid["train_line_station_num"],
             "scheduled_arrival": planned.dt.strftime("%Y-%m-%d %H:%M"),
             "travel_date": planned.dt.strftime("%Y-%m-%d"),
             "scheduled_hour": planned.dt.hour,
             "weekday": planned.dt.dayofweek,
-            "month": planned.dt.month,
             TARGET: (changed - planned).dt.total_seconds() / 60,
         }
     )

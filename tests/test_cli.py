@@ -40,3 +40,28 @@ def test_cli_redacts_credentials_from_provider_errors(tmp_path, monkeypatch, cap
     error = capsys.readouterr().err
     assert "test-secret-sentinel" not in error
     assert "[redacted]" in error
+
+
+def test_prediction_table_shows_inputs_interval_and_drivers():
+    result = {
+        "features_used": ["hour"],
+        "rows": [
+            {
+                "row_index": 7,
+                "input": {"hour": 9, "id": "x"},
+                "predicted_value": 4.04,
+                "interval_80": [1.0, 12.5],
+                "top_drivers": {"hour": 1.5},
+            }
+        ],
+    }
+    table = cli.prediction_table(result)
+    assert table.to_dict("records") == [
+        {
+            "row": 7,
+            "hour": 9,
+            "prediction": 4.0,
+            "80% interval": "1.0 to 12.5",
+            "drivers": "hour +1.5",
+        }
+    ]

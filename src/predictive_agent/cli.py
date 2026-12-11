@@ -12,6 +12,29 @@ from predictive_agent.agent import Agent
 from predictive_agent.planner import OllamaPlanner
 
 
+def prediction_table(result: dict) -> pd.DataFrame:
+    """Model inputs next to each estimate, its interval and its strongest drivers."""
+    table = []
+    for row in result["rows"]:
+        line = {"row": row["row_index"]}
+        line.update({name: row["input"].get(name) for name in result["features_used"]})
+        line["prediction"] = row["predicted_value"]
+        if "interval_80" in row:
+            low, high = row["interval_80"]
+            line["prediction"] = round(row["predicted_value"], 1)
+            line["80% interval"] = f"{low:.1f} to {high:.1f}"
+        if "confidence" in row:
+            line["confidence"] = f"{row['confidence']:.0%}"
+        if "top_drivers" in row:
+            # Regression drivers are signed minutes; classification ones are unsigned strengths.
+            fmt = "{:g}" if "confidence" in row else "{:+g}"
+            line["drivers"] = ", ".join(
+                f"{k} {fmt.format(v)}" for k, v in row["top_drivers"].items()
+            )
+        table.append(line)
+    return pd.DataFrame(table)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ask a CSV a lookup or prediction question.")
     parser.add_argument("csv", type=Path)
@@ -40,7 +63,14 @@ def main() -> int:
             args.output.write_text(serialized + "\n")
         print(f"Route: {result['route']} — {result['reason']}")
         print(result["answer"])
-        if "rows" in result:
+        for check in result.get("checks", []):
+            print(f"  check: {check}")
+        if result.get("feature_importance"):
+            ranked = ", ".join(f"{k} {v:g}" for k, v in result["feature_importance"].items())
+            print(f"Feature importance (mean |SHAP|): {ranked}")
+        if result.get("route") == "prediction":
+            print(prediction_table(result).to_string(index=False))
+        elif "rows" in result:
             print(pd.json_normalize(result["rows"]).to_string(index=False))
         if "caveat" in result:
             print(result["caveat"])
