@@ -79,3 +79,49 @@ def test_prediction_plan_requires_feature_selection_in_second_stage():
     plan = planner("Predict delay", pd.DataFrame({"hour": [1, 2], "delay": [3, None]}))
     assert plan.features == ["hour"]
     assert len(calls) == 2
+
+
+def test_rail_plan_removes_target_filter_and_uses_schedule_features():
+    calls = 0
+
+    def respond(request):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            content = {"route": "prediction", "reason": "Unknown arrival"}
+        else:
+            content = {
+                "route": "prediction",
+                "reason": "Estimate missing arrival delay",
+                "target": "arrival_delay_minutes",
+                "features": ["station", "scheduled_hour"],
+                "filters": [
+                    {"column": "travel_date", "op": "eq", "value": "2024-12-24"},
+                    {"column": "arrival_delay_minutes", "op": "ne", "value": 0},
+                ],
+            }
+        return httpx.Response(200, json={"message": {"content": json.dumps(content)}})
+
+    data = pd.DataFrame(
+        {
+            "service": ["ICE 1", "ICE 2"],
+            "station": ["Berlin Hbf", "Berlin Hbf"],
+            "scheduled_hour": [9, 10],
+            "scheduled_minute": [0, 5],
+            "weekday": [0, 1],
+            "day_of_month": [23, 24],
+            "travel_date": ["2024-12-23", "2024-12-24"],
+            "arrival_delay_minutes": [2.0, None],
+        }
+    )
+    plan = OllamaPlanner(client=httpx.Client(transport=httpx.MockTransport(respond)))(
+        "Which Christmas Eve trains need extra buffer?", data
+    )
+    assert plan.features == [
+        "service",
+        "scheduled_hour",
+        "scheduled_minute",
+        "weekday",
+        "day_of_month",
+    ]
+    assert [item.column for item in plan.filters] == ["travel_date"]

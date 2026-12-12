@@ -10,6 +10,8 @@ from predictive_agent.agent import Plan, records, require_columns, select
 
 QUANTILES = [0.1, 0.5, 0.9]  # 80% prediction interval around the median.
 MAX_CLASSIFICATION_CLASSES = 20  # More classes than this usually means a numeric target.
+MAX_TRAIN_ROWS = 1_000_000
+MAX_FEATURES = 20_000
 
 
 def tabpfn_model(task: str):
@@ -106,6 +108,8 @@ def predict(
         raise ValueError("Choose a nonempty list of unique features.")
     if plan.target in plan.features:
         raise ValueError("The target cannot appear in the features (target leakage).")
+    if any(item.column == plan.target for item in plan.filters):
+        raise ValueError("Prediction filters cannot use the missing target column.")
     require_columns(data, [plan.target, *plan.features])
     labelled = data[plan.target].notna()
     train = data.loc[labelled]
@@ -117,8 +121,19 @@ def predict(
         )
     if len(train) < 10:
         raise ValueError("Provide at least 10 labelled training rows for prediction.")
+    if len(train) > MAX_TRAIN_ROWS or len(plan.features) > MAX_FEATURES:
+        raise ValueError(
+            f"Local TabPFN budget exceeded: at most {MAX_TRAIN_ROWS} training rows "
+            f"and {MAX_FEATURES} features. The hosted model may have stricter limits."
+        )
     if train[plan.features].isna().all().any():
         raise ValueError("Every feature needs at least one observed training value.")
+    missing_query = {name: int(query[name].isna().sum()) for name in plan.features}
+    unavailable = [name for name, count in missing_query.items() if count == len(query)]
+    if unavailable:
+        raise ValueError(
+            "Query feature values are missing for every requested row: " + ", ".join(unavailable)
+        )
     features, checks = preflight(train, query, plan, limits_fn())
     y = train[plan.target]
     model = model_factory(plan.task)
@@ -139,13 +154,19 @@ def predict(
         output = model.predict(x_query, output_type="main", quantiles=QUANTILES)
         low, median, high = (np.asarray(q, dtype=float) for q in output["quantiles"])
         mean = np.asarray(output["mean"], dtype=float)
+        if any(a.shape != (len(query),) for a in (low, median, high, mean)):
+            raise ValueError("Prediction backend returned malformed quantiles or means.")
         if not all(np.isfinite(a).all() for a in (low, median, high, mean)):
             raise ValueError("Prediction backend returned nonfinite values.")
+        if ((low > median) | (median > high)).any():
+            raise ValueError("Prediction backend returned reversed quantiles.")
         # The median is the point estimate: delays are skewed, and the median minimises MAE.
         for row, values in zip(rows, zip(median, low, high, mean)):
             row.update(
                 predicted_value=values[0],
                 interval_80=[values[1], values[2]],
+                model_q10=values[1],
+                model_q90=values[2],
                 predicted_mean=values[3],
             )
         predicted = median
@@ -158,6 +179,16 @@ def predict(
         "backend": "TabPFN",
         "training_rows": len(train),
         "query_rows": len(query),
+        "preflight": {
+            "task": plan.task,
+            "training_rows": len(train),
+            "query_rows": len(query),
+            "feature_columns": len(features),
+            "query_missing_by_feature": {name: missing_query[name] for name in features},
+            "local_max_training_rows": MAX_TRAIN_ROWS,
+            "local_max_features": MAX_FEATURES,
+            "server_limits": "Validated by tabpfn-client for the selected hosted model",
+        },
         "features_used": features,
         "checks": checks,
         "feature_importance": importance,

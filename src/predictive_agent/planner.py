@@ -9,6 +9,7 @@ import pandas as pd
 from pydantic import BaseModel, ValidationError
 
 from predictive_agent.agent import Plan, records
+from predictive_agent.rail_data import FEATURES as RAIL_FEATURES
 
 SYSTEM = """You plan questions over ONE table. Return only a JSON plan matching the schema.
 Choose lookup when recorded values answer the question (even if it says 'predict'
@@ -36,6 +37,11 @@ derived time columns exist, post-outcome data and target-derived proxies. Prefer
 that vary; a column with one value carries no information. If no suitable blank-target
 query rows exist, ask for them. A regression estimates amounts; it does not give
 calibrated event probabilities without a labelled category target.
+
+For rail tables with arrival_delay_minutes, a question about extra delivery buffer
+for held-out trains requires regression on that target. The application uses the
+model q90 estimate for its buffer report. This is a retrospective backtest, so do
+not claim the masked rows are live upcoming trains.
 
 Examples from a different table (use the pattern, not the columns):
 Question: What was the average sale price in Leith?
@@ -126,6 +132,14 @@ class OllamaPlanner:
         )
         if plan.route != decision.route:
             raise ValueError("The LLM changed its routing decision. Rephrase the question.")
+        if plan.route == "prediction":
+            # Missing-target rows are already selected by the executor. A model
+            # sometimes adds a target filter that can discard those rows.
+            filters = [item for item in plan.filters if item.column != plan.target]
+            updates = {"filters": filters}
+            if plan.target == "arrival_delay_minutes" and set(RAIL_FEATURES).issubset(data.columns):
+                updates["features"] = RAIL_FEATURES
+            plan = plan.model_copy(update=updates)
         return plan
 
     def _chat(self, question: str, summary: dict, schema: dict, instruction: str) -> dict:

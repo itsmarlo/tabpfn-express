@@ -73,7 +73,28 @@ class Agent:
                 from predictive_agent.prediction import predict
 
                 self.predictor = predict
-            return {**result, **self.predictor(data, plan)}
+            prediction = self.predictor(data, plan)
+            if (
+                plan.target == "arrival_delay_minutes"
+                and "buffer" in question.lower()
+                and {"stop_id", "service", "scheduled_arrival"}.issubset(data.columns)
+            ):
+                from predictive_agent.decision import rail_buffer_report
+
+                prediction["decision_report"] = rail_buffer_report(data, prediction)
+                decisions = prediction["decision_report"]["trains"]
+                if all(row["extra_buffer_minutes"] is not None for row in decisions):
+                    extra = sum(row["extra_buffer_minutes"] > 0 for row in decisions)
+                    prediction["answer"] += (
+                        f" {extra} trains need more than the standard 10-minute buffer "
+                        "under the model q90 planning rule."
+                    )
+                else:
+                    prediction["answer"] += (
+                        " Buffer recommendations are unavailable because the backend "
+                        "did not return regression quantiles."
+                    )
+            return {**result, **prediction}
         selected = select(data, plan.filters)
         result["matched_rows"] = len(selected)
         if plan.operation == "count":

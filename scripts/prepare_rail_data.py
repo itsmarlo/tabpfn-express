@@ -86,7 +86,8 @@ def main():
         "query_start": query["scheduled_arrival"].min(),
         "query_end": query["scheduled_arrival"].max(),
         "changes": "Station/type filtering, cancellation/missing timestamp exclusion, stop-ID "
-        "deduplication, schedule feature derivation, temporal split, deterministic "
+        "deduplication, destination and route-stop extraction, scheduled-hour/minute, weekday and day-of-month derivation, "
+        "temporal split, deterministic "
         "sampling, query outcome masking. Truth is stored separately for evaluation.",
         "limitations": "Retrospective backtest, not live data. Changed timestamps are archived "
         "API observations, not independently verified final arrivals. One station, "

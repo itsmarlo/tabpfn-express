@@ -68,7 +68,19 @@ def main() -> int:
         if result.get("feature_importance"):
             ranked = ", ".join(f"{k} {v:g}" for k, v in result["feature_importance"].items())
             print(f"Feature importance (mean |SHAP|): {ranked}")
-        if result.get("route") == "prediction":
+        if "decision_report" in result:
+            report = result["decision_report"]
+            lookup = report["historical_lookup"]
+            print(report["as_of"])
+            print(
+                f"Recorded history: {lookup['recorded_arrivals']} arrivals, "
+                f"mean {lookup['mean_delay_minutes']:.1f} min, "
+                f"median {lookup['median_delay_minutes']:.1f} min, "
+                f"p90 {lookup['p90_delay_minutes']:.1f} min."
+            )
+            print(report["policy"])
+            print(pd.DataFrame(report["trains"]).drop(columns=["stop_id"]).to_string(index=False))
+        elif result.get("route") == "prediction":
             print(prediction_table(result).to_string(index=False))
         elif "rows" in result:
             print(pd.json_normalize(result["rows"]).to_string(index=False))
