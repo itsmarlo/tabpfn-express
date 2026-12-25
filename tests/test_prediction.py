@@ -25,7 +25,8 @@ class Regressor:
         assert "demand" not in x
         assert y.notna().all()
 
-    def predict(self, x):
+    def predict(self, x, *, output_type):
+        assert output_type == "median"
         assert len(x) == 2
         return np.array([18.0, 25.0])
 
@@ -100,7 +101,7 @@ def test_regression_reports_quantiles_and_missing_query_features(data):
             if output_type == "quantiles":
                 assert quantiles == [0.1, 0.9]
                 return [np.array([10.0, 15.0]), np.array([25.0, 35.0])]
-            return super().predict(x)
+            return super().predict(x, output_type=output_type)
 
     plan = Plan(route="prediction", reason="predict", target="demand", features=["recent"])
     result = predict(data, plan, model_factory=lambda _: QuantileRegressor())

@@ -75,7 +75,8 @@ def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_mod
             )
     model = model_factory(plan.task)
     model.fit(train[plan.features], y)
-    predicted = np.asarray(model.predict(query[plan.features]))
+    options = {"output_type": "median"} if plan.task == "regression" else {}
+    predicted = np.asarray(model.predict(query[plan.features], **options))
     if len(predicted) != len(query):
         raise ValueError("Prediction backend returned an unexpected number of rows.")
     output = query.copy()
@@ -128,6 +129,7 @@ def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_mod
     return {
         "answer": answer,
         "backend": "TabPFN",
+        "point_estimate": options.get("output_type", "class"),
         "requested_model_path": getattr(model, "model_path", None),
         "training_rows": len(train),
         "query_rows": len(query),
