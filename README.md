@@ -31,7 +31,7 @@ Requires Python 3.12 or 3.13, [uv](https://docs.astral.sh/uv/), and a running
 [Ollama](https://ollama.com/) instance. The local model makes the routing decision;
 the Prior Labs API runs TabPFN-4 for both regression and classification.
 Prediction JSON records the requested model alias (`v4_default`).
-The published scores below used the previous server default and are unverified for v4.
+Both estimators use `create_default_for_version("v4")` with the locked client.
 
 ```bash
 uv sync --python 3.12 --no-editable
@@ -146,15 +146,32 @@ It is never loaded by the agent. After generating a prediction JSON, score it wi
 uv run --no-editable python scripts/evaluate.py results/christmas_eve.json
 ```
 
-The scorer compares TabPFN MAE with training-only overall, service and hour median
-baselines and reports the sample size. With the current feature set, a live run on
-the 20 Christmas Eve arrivals scored **6.81 minutes MAE** for TabPFN versus
-**5.60** for the best simple baseline. The three earlier chronological folds
-cover 118 arrivals: TabPFN's row-weighted MAE was **9.75** versus **6.84** for
-the overall training-median baseline. It beat the best simple baseline on one
-of three fold dates. See [LIVE_RESULTS.md](LIVE_RESULTS.md) for the full readout.
-Use the ranked table as a demo of a transparent decision workflow rather than
-evidence of accurate forecasts.
+### TabPFN-4 results · December 25, 2026
+
+On Christmas Eve, the agent recommended extra time for **17 of 20 trains**.
+Its buffers covered the same number of arrivals as the historical 90th percentile
+while allocating **9.2 fewer minutes per train** on average.
+
+| Christmas Eve policy | Average buffer | Arrivals covered |
+|---|---:|---:|
+| Fixed 10 minutes | 10.0 min | 17/20 |
+| Historical 90th percentile | 27.0 min | 19/20 |
+| TabPFN-4 q90 with a 10-minute minimum | 17.8 min | 19/20 |
+
+That advantage did not hold across the three earlier dates. The model policy
+covered 112/118 arrivals with 31.50 minutes per train, while the historical
+90th percentile covered 116/118 with 30.35 minutes.
+
+For point predictions, lower mean absolute error (MAE) is better.
+
+| Sample | Arrivals | TabPFN-4 MAE | Training median MAE |
+|---|---:|---:|---:|
+| December 8, 15 and 22, 2024 combined | 118 | 9.77 min | 6.84 min |
+| December 24, 2024 holdout | 20 | 6.77 min | 5.60 min |
+
+TabPFN-4 beat all three simple baselines on December 15 alone.
+See [the full evaluation](LIVE_RESULTS.md) for individual folds, routing checks
+and limitations.
 
 Run a broader chronological check on December 8, 15 and 22 using all recorded
 arrivals on each day (40, 41 and 37 rows in the included sample):

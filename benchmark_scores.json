@@ -1,0 +1,94 @@
+[
+  {
+    "date": "2024-12-08",
+    "training_rows": 212,
+    "n": 40,
+    "tabpfn_mae_minutes": 10.95338159689212,
+    "baseline_mae_minutes": 5.65,
+    "training_median_minutes": 2.0,
+    "note": "Retrospective holdout, not a live forecast.",
+    "service_median_mae_minutes": 14.8875,
+    "scheduled_hour_median_mae_minutes": 5.375,
+    "best_baseline_mae_minutes": 5.375,
+    "tabpfn_beats_best_baseline": false,
+    "requested_model_path": "v4_default",
+    "buffer": {
+      "q90_covered": 38,
+      "policy_covered": 39,
+      "policy_mean_minutes": 36.175,
+      "extra_buffer_count": 39,
+      "flat_10_covered": 33,
+      "historical_p90_minutes": 30.0,
+      "historical_p90_covered": 40
+    }
+  },
+  {
+    "date": "2024-12-15",
+    "training_rows": 445,
+    "n": 41,
+    "tabpfn_mae_minutes": 10.043720738426515,
+    "baseline_mae_minutes": 10.365853658536585,
+    "training_median_minutes": 2.0,
+    "note": "Retrospective holdout, not a live forecast.",
+    "service_median_mae_minutes": 10.585365853658537,
+    "scheduled_hour_median_mae_minutes": 10.487804878048781,
+    "best_baseline_mae_minutes": 10.365853658536585,
+    "tabpfn_beats_best_baseline": true,
+    "requested_model_path": "v4_default",
+    "buffer": {
+      "q90_covered": 38,
+      "policy_covered": 38,
+      "policy_mean_minutes": 31.073170731707318,
+      "extra_buffer_count": 40,
+      "flat_10_covered": 29,
+      "historical_p90_minutes": 31.0,
+      "historical_p90_covered": 39
+    }
+  },
+  {
+    "date": "2024-12-22",
+    "training_rows": 717,
+    "n": 37,
+    "tabpfn_mae_minutes": 8.181015283776482,
+    "baseline_mae_minutes": 4.216216216216216,
+    "training_median_minutes": 2.0,
+    "note": "Retrospective holdout, not a live forecast.",
+    "service_median_mae_minutes": 8.702702702702704,
+    "scheduled_hour_median_mae_minutes": 4.594594594594595,
+    "best_baseline_mae_minutes": 4.216216216216216,
+    "tabpfn_beats_best_baseline": false,
+    "requested_model_path": "v4_default",
+    "buffer": {
+      "q90_covered": 35,
+      "policy_covered": 35,
+      "policy_mean_minutes": 26.91891891891892,
+      "extra_buffer_count": 35,
+      "flat_10_covered": 32,
+      "historical_p90_minutes": 30.0,
+      "historical_p90_covered": 37
+    }
+  },
+  {
+    "date": "2024-12-24",
+    "training_rows": 800,
+    "n": 20,
+    "tabpfn_mae_minutes": 6.770008251147092,
+    "baseline_mae_minutes": 5.6,
+    "training_median_minutes": 2.0,
+    "note": "Retrospective holdout, not a live forecast.",
+    "service_median_mae_minutes": 6.1,
+    "scheduled_hour_median_mae_minutes": 5.625,
+    "best_baseline_mae_minutes": 5.6,
+    "tabpfn_beats_best_baseline": false,
+    "requested_model_path": "v4_default",
+    "buffer": {
+      "q90_covered": 19,
+      "policy_covered": 19,
+      "policy_mean_minutes": 17.8,
+      "extra_buffer_count": 17,
+      "flat_10_covered": 17,
+      "historical_p90_minutes": 27.0,
+      "historical_p90_covered": 19
+    }
+  }
+]

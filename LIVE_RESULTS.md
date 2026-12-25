@@ -1,44 +1,50 @@
-# Live agent and backtest check — December 10, 2026
+# TabPFN-4 live evaluation · December 25, 2026
 
-Run with `qwen3.5:latest` in Ollama, `tabpfn-client==0.11.4`, the included
-`data/rail.csv`, and the Prior Labs hosted default model. The API key is not
-stored in this repository. Model versions and server defaults can change, so
-these are results of this run rather than a performance guarantee.
+The agent ran locally with Ollama `qwen3.5:latest` and the included rail CSV.
+The hosted regression runs used `tabpfn-client==0.11.4` with the explicit
+`v4_default` alias. Prior Labs may update the checkpoint behind that alias.
+[Full precision scores](benchmark_scores.json) include the requested model for each date.
 
-## End-to-end routing
+## Routing checks
 
-- Recorded-data question: “What was the average recorded arrival delay at Berlin
-  Hbf?” Routed to lookup, returned exactly **8.975 minutes**, and did not call
-  TabPFN.
-- Decision question: “Which Christmas Eve trains need extra delivery buffer?”
-  Routed to regression, selected `arrival_delay_minutes`, predicted all 20 masked
-  December 24, 2024 arrivals, and produced q10/q90 model quantiles. The
-  10-minute baseline plus q90 rule recommended extra buffer for 17 trains.
+Both historical questions used the lookup route. The mean delay was 8.975 minutes
+at Berlin Hbf and 29.3333 minutes for ICE 1008. Both the direct Christmas Eve
+prediction and the buffer question selected regression on `arrival_delay_minutes`.
+They scored identically on the same 20 masked rows, counted once below.
 
-The live planner initially added a redundant filter on the missing target and
-a constant station feature. The planner now removes target filters and uses the
-five documented schedule-time rail features before execution; regression also
-rejects target filters at its boundary. Two tests cover this correction.
+## Delay errors in minutes
 
-## Retrospective scores
+Each fold uses only earlier arrivals. The service and scheduled-hour baselines
+fall back to the overall training median for unseen groups. Lower MAE is better.
 
-| Holdout date | Earlier training rows | Holdout rows | TabPFN MAE | Overall median MAE | Service median MAE | Hour median MAE |
+| December 2024 | Training | Held out | TabPFN-4 MAE | Overall median | Service median | Hour median |
 |---|---:|---:|---:|---:|---:|---:|
-| Dec 8 | 212 | 40 | 10.87 | 5.65 | 14.89 | 5.38 |
-| Dec 15 | 445 | 41 | 10.07 | 10.37 | 10.59 | 10.49 |
-| Dec 22 | 717 | 37 | 8.19 | 4.22 | 8.70 | 4.59 |
-| Dec 24 | 800 | 20 | 6.81 | 5.60 | 6.10 | 5.63 |
+| Dec 8 | 212 | 40 | 10.95 | 5.65 | 14.89 | 5.38 |
+| Dec 15 | 445 | 41 | 10.04 | 10.37 | 10.59 | 10.49 |
+| Dec 22 | 717 | 37 | 8.18 | 4.22 | 8.70 | 4.59 |
+| Dec 24 | 800 | 20 | 6.77 | 5.60 | 6.10 | 5.63 |
 
-Across the three earlier folds (118 rows), row-weighted TabPFN MAE was **9.75
-minutes**, versus **6.84** for the overall training median. TabPFN beat the best
-simple baseline on one of three fold dates. The December 24 sample is a separate
-20-row final holdout and is not included in that 118-row summary.
+Across the first 118 arrivals, row-weighted MAE was 9.77 minutes for TabPFN-4
+and 6.84 for the overall median. December 24 is a separate holdout.
 
-On the 20 December 24 arrivals, 19 recorded delays were no larger than their
-TabPFN q90 estimate. The suggested buffer covered 19, versus 17 under a flat
-10-minute buffer. This is a tiny retrospective sample; q90 coverage has not been
-calibrated and the extra buffer has a cost. It does not establish a general
-benefit for real-world delivery planning.
+## Buffer decisions
+
+An arrival is covered when its recorded delay fits within the allocated time.
+The model policy rounds each predicted q90 up to whole minutes and allows at
+least 10 minutes. Historical p90 uses the rounded-up 90th percentile of earlier
+delays for every train on the date.
+
+| Date | Fixed 10 min covered | Historical p90 covered | Historical minutes | Model policy covered | Model mean minutes |
+|---|---:|---:|---:|---:|---:|
+| Dec 8 | 33/40 | 40/40 | 30 | 39/40 | 36.18 |
+| Dec 15 | 29/41 | 39/41 | 31 | 38/41 | 31.07 |
+| Dec 22 | 32/37 | 37/37 | 30 | 35/37 | 26.92 |
+| Dec 24 | 17/20 | 19/20 | 27 | 19/20 | 17.80 |
+
+On Christmas Eve the agent increased 17 buffers and allocated 184 fewer minutes
+in total than historical p90 at equal coverage. Across the earlier folds it
+allocated more time on average and covered four fewer arrivals. These small
+samples do not establish a general advantage or calibrated q90 coverage.
 
 Run the same checks with:
 
