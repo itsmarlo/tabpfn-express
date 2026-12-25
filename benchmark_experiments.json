@@ -1,0 +1,591 @@
+{
+  "sample_mean": [
+    {
+      "date": "2024-12-08",
+      "training_rows": 212,
+      "n": 40,
+      "tabpfn_mae_minutes": 10.95338159689212,
+      "baseline_mae_minutes": 5.65,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 14.8875,
+      "scheduled_hour_median_mae_minutes": 5.375,
+      "best_baseline_mae_minutes": 5.375,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 38,
+        "policy_covered": 39,
+        "policy_mean_minutes": 36.175,
+        "extra_buffer_count": 39,
+        "flat_10_covered": 33,
+        "historical_p90_minutes": 30.0,
+        "historical_p90_covered": 40
+      }
+    },
+    {
+      "date": "2024-12-15",
+      "training_rows": 445,
+      "n": 41,
+      "tabpfn_mae_minutes": 10.043720738426515,
+      "baseline_mae_minutes": 10.365853658536585,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 10.585365853658537,
+      "scheduled_hour_median_mae_minutes": 10.487804878048781,
+      "best_baseline_mae_minutes": 10.365853658536585,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 38,
+        "policy_covered": 38,
+        "policy_mean_minutes": 31.073170731707318,
+        "extra_buffer_count": 40,
+        "flat_10_covered": 29,
+        "historical_p90_minutes": 31.0,
+        "historical_p90_covered": 39
+      }
+    },
+    {
+      "date": "2024-12-22",
+      "training_rows": 717,
+      "n": 37,
+      "tabpfn_mae_minutes": 8.181015283776482,
+      "baseline_mae_minutes": 4.216216216216216,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 8.702702702702704,
+      "scheduled_hour_median_mae_minutes": 4.594594594594595,
+      "best_baseline_mae_minutes": 4.216216216216216,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 35,
+        "policy_covered": 35,
+        "policy_mean_minutes": 26.91891891891892,
+        "extra_buffer_count": 35,
+        "flat_10_covered": 32,
+        "historical_p90_minutes": 30.0,
+        "historical_p90_covered": 37
+      }
+    },
+    {
+      "date": "2024-12-24",
+      "training_rows": 800,
+      "n": 20,
+      "tabpfn_mae_minutes": 6.770008251147092,
+      "baseline_mae_minutes": 5.6,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 6.1,
+      "scheduled_hour_median_mae_minutes": 5.625,
+      "best_baseline_mae_minutes": 5.6,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 19,
+        "policy_covered": 19,
+        "policy_mean_minutes": 17.8,
+        "extra_buffer_count": 17,
+        "flat_10_covered": 17,
+        "historical_p90_minutes": 27.0,
+        "historical_p90_covered": 19
+      }
+    }
+  ],
+  "median": [
+    {
+      "date": "2024-12-08",
+      "training_rows": 212,
+      "n": 40,
+      "tabpfn_mae_minutes": 6.625550381335825,
+      "baseline_mae_minutes": 5.65,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 14.8875,
+      "scheduled_hour_median_mae_minutes": 5.375,
+      "best_baseline_mae_minutes": 5.375,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 38,
+        "policy_covered": 39,
+        "policy_mean_minutes": 36.175,
+        "extra_buffer_count": 39,
+        "flat_10_covered": 33,
+        "historical_p90_minutes": 30.0,
+        "historical_p90_covered": 40
+      }
+    },
+    {
+      "date": "2024-12-15",
+      "training_rows": 445,
+      "n": 41,
+      "tabpfn_mae_minutes": 9.944737941462279,
+      "baseline_mae_minutes": 10.365853658536585,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 10.585365853658537,
+      "scheduled_hour_median_mae_minutes": 10.487804878048781,
+      "best_baseline_mae_minutes": 10.365853658536585,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 38,
+        "policy_covered": 38,
+        "policy_mean_minutes": 31.073170731707318,
+        "extra_buffer_count": 40,
+        "flat_10_covered": 29,
+        "historical_p90_minutes": 31.0,
+        "historical_p90_covered": 39
+      }
+    },
+    {
+      "date": "2024-12-22",
+      "training_rows": 717,
+      "n": 37,
+      "tabpfn_mae_minutes": 4.252802788826981,
+      "baseline_mae_minutes": 4.216216216216216,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 8.702702702702704,
+      "scheduled_hour_median_mae_minutes": 4.594594594594595,
+      "best_baseline_mae_minutes": 4.216216216216216,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 35,
+        "policy_covered": 35,
+        "policy_mean_minutes": 26.91891891891892,
+        "extra_buffer_count": 35,
+        "flat_10_covered": 32,
+        "historical_p90_minutes": 30.0,
+        "historical_p90_covered": 37
+      }
+    },
+    {
+      "date": "2024-12-24",
+      "training_rows": 800,
+      "n": 20,
+      "tabpfn_mae_minutes": 5.345974945796218,
+      "baseline_mae_minutes": 5.6,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 6.1,
+      "scheduled_hour_median_mae_minutes": 5.625,
+      "best_baseline_mae_minutes": 5.6,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 19,
+        "policy_covered": 19,
+        "policy_mean_minutes": 17.8,
+        "extra_buffer_count": 17,
+        "flat_10_covered": 17,
+        "historical_p90_minutes": 27.0,
+        "historical_p90_covered": 19
+      }
+    }
+  ],
+  "expanded": [
+    {
+      "date": "2024-12-08",
+      "training_rows": 1192,
+      "n": 40,
+      "tabpfn_mae_minutes": 6.24095215154105,
+      "baseline_mae_minutes": 5.75,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 8.7625,
+      "scheduled_hour_median_mae_minutes": 5.175,
+      "best_baseline_mae_minutes": 5.175,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 39,
+        "policy_covered": 40,
+        "policy_mean_minutes": 31.25,
+        "extra_buffer_count": 40,
+        "flat_10_covered": 33,
+        "historical_p90_minutes": 40.0,
+        "historical_p90_covered": 40
+      }
+    },
+    {
+      "date": "2024-12-15",
+      "training_rows": 2408,
+      "n": 41,
+      "tabpfn_mae_minutes": 10.059697717994618,
+      "baseline_mae_minutes": 10.195121951219512,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 11.402439024390244,
+      "scheduled_hour_median_mae_minutes": 10.170731707317072,
+      "best_baseline_mae_minutes": 10.170731707317072,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 38,
+        "policy_covered": 39,
+        "policy_mean_minutes": 30.951219512195124,
+        "extra_buffer_count": 40,
+        "flat_10_covered": 29,
+        "historical_p90_minutes": 37.0,
+        "historical_p90_covered": 39
+      }
+    },
+    {
+      "date": "2024-12-22",
+      "training_rows": 3876,
+      "n": 37,
+      "tabpfn_mae_minutes": 4.274882909731872,
+      "baseline_mae_minutes": 4.621621621621622,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 4.513513513513513,
+      "scheduled_hour_median_mae_minutes": 4.648648648648648,
+      "best_baseline_mae_minutes": 4.513513513513513,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 35,
+        "policy_covered": 35,
+        "policy_mean_minutes": 25.37837837837838,
+        "extra_buffer_count": 28,
+        "flat_10_covered": 32,
+        "historical_p90_minutes": 34.0,
+        "historical_p90_covered": 37
+      }
+    },
+    {
+      "date": "2024-12-24",
+      "training_rows": 4322,
+      "n": 20,
+      "tabpfn_mae_minutes": 6.145271867787225,
+      "baseline_mae_minutes": 5.6,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 8.1,
+      "scheduled_hour_median_mae_minutes": 5.65,
+      "best_baseline_mae_minutes": 5.6,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 20,
+        "policy_covered": 20,
+        "policy_mean_minutes": 21.6,
+        "extra_buffer_count": 13,
+        "flat_10_covered": 17,
+        "historical_p90_minutes": 32.0,
+        "historical_p90_covered": 19
+      }
+    }
+  ],
+  "features": [
+    {
+      "date": "2024-12-08",
+      "training_rows": 1192,
+      "n": 40,
+      "tabpfn_mae_minutes": 5.9610489931324695,
+      "baseline_mae_minutes": 5.75,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 8.7625,
+      "scheduled_hour_median_mae_minutes": 5.175,
+      "best_baseline_mae_minutes": 5.175,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 37,
+        "policy_covered": 37,
+        "policy_mean_minutes": 31.325,
+        "extra_buffer_count": 34,
+        "flat_10_covered": 33,
+        "historical_p90_minutes": 40.0,
+        "historical_p90_covered": 40
+      }
+    },
+    {
+      "date": "2024-12-15",
+      "training_rows": 2408,
+      "n": 41,
+      "tabpfn_mae_minutes": 10.279920848756676,
+      "baseline_mae_minutes": 10.195121951219512,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 11.402439024390244,
+      "scheduled_hour_median_mae_minutes": 10.170731707317072,
+      "best_baseline_mae_minutes": 10.170731707317072,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 38,
+        "policy_covered": 38,
+        "policy_mean_minutes": 26.951219512195124,
+        "extra_buffer_count": 40,
+        "flat_10_covered": 29,
+        "historical_p90_minutes": 37.0,
+        "historical_p90_covered": 39
+      }
+    },
+    {
+      "date": "2024-12-22",
+      "training_rows": 3876,
+      "n": 37,
+      "tabpfn_mae_minutes": 4.112445740731263,
+      "baseline_mae_minutes": 4.621621621621622,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 4.513513513513513,
+      "scheduled_hour_median_mae_minutes": 4.648648648648648,
+      "best_baseline_mae_minutes": 4.513513513513513,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 35,
+        "policy_covered": 35,
+        "policy_mean_minutes": 20.972972972972972,
+        "extra_buffer_count": 23,
+        "flat_10_covered": 32,
+        "historical_p90_minutes": 34.0,
+        "historical_p90_covered": 37
+      }
+    },
+    {
+      "date": "2024-12-24",
+      "training_rows": 4322,
+      "n": 20,
+      "tabpfn_mae_minutes": 6.107242264507761,
+      "baseline_mae_minutes": 5.6,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 8.1,
+      "scheduled_hour_median_mae_minutes": 5.65,
+      "best_baseline_mae_minutes": 5.6,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 20,
+        "policy_covered": 20,
+        "policy_mean_minutes": 20.4,
+        "extra_buffer_count": 12,
+        "flat_10_covered": 17,
+        "historical_p90_minutes": 32.0,
+        "historical_p90_covered": 19
+      }
+    }
+  ],
+  "full-median": [
+    {
+      "date": "2024-12-08",
+      "training_rows": 212,
+      "n": 165,
+      "tabpfn_mae_minutes": 8.833646023588553,
+      "baseline_mae_minutes": 8.036363636363637,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 13.436363636363636,
+      "scheduled_hour_median_mae_minutes": 8.118181818181819,
+      "best_baseline_mae_minutes": 8.036363636363637,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 149,
+        "policy_covered": 151,
+        "policy_mean_minutes": 33.38787878787879,
+        "extra_buffer_count": 163,
+        "flat_10_covered": 132,
+        "historical_p90_minutes": 30.0,
+        "historical_p90_covered": 151
+      }
+    },
+    {
+      "date": "2024-12-15",
+      "training_rows": 445,
+      "n": 212,
+      "tabpfn_mae_minutes": 9.534422114616644,
+      "baseline_mae_minutes": 9.858490566037736,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 10.56367924528302,
+      "scheduled_hour_median_mae_minutes": 9.818396226415095,
+      "best_baseline_mae_minutes": 9.818396226415095,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 194,
+        "policy_covered": 194,
+        "policy_mean_minutes": 31.650943396226417,
+        "extra_buffer_count": 209,
+        "flat_10_covered": 151,
+        "historical_p90_minutes": 31.0,
+        "historical_p90_covered": 189
+      }
+    },
+    {
+      "date": "2024-12-22",
+      "training_rows": 717,
+      "n": 215,
+      "tabpfn_mae_minutes": 4.029708481808272,
+      "baseline_mae_minutes": 3.8930232558139535,
+      "training_median_minutes": 2.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 7.565116279069767,
+      "scheduled_hour_median_mae_minutes": 4.244186046511628,
+      "best_baseline_mae_minutes": 3.8930232558139535,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 209,
+        "policy_covered": 211,
+        "policy_mean_minutes": 26.330232558139535,
+        "extra_buffer_count": 203,
+        "flat_10_covered": 186,
+        "historical_p90_minutes": 30.0,
+        "historical_p90_covered": 215
+      }
+    }
+  ],
+  "full-expanded": [
+    {
+      "date": "2024-12-08",
+      "training_rows": 1192,
+      "n": 165,
+      "tabpfn_mae_minutes": 8.016231901625007,
+      "baseline_mae_minutes": 8.042424242424243,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 9.863636363636363,
+      "scheduled_hour_median_mae_minutes": 8.066666666666666,
+      "best_baseline_mae_minutes": 8.042424242424243,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 151,
+        "policy_covered": 153,
+        "policy_mean_minutes": 29.30909090909091,
+        "extra_buffer_count": 165,
+        "flat_10_covered": 132,
+        "historical_p90_minutes": 40.0,
+        "historical_p90_covered": 157
+      }
+    },
+    {
+      "date": "2024-12-15",
+      "training_rows": 2408,
+      "n": 212,
+      "tabpfn_mae_minutes": 9.17404243508219,
+      "baseline_mae_minutes": 9.660377358490566,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 9.268867924528301,
+      "scheduled_hour_median_mae_minutes": 9.61320754716981,
+      "best_baseline_mae_minutes": 9.268867924528301,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 195,
+        "policy_covered": 197,
+        "policy_mean_minutes": 30.40566037735849,
+        "extra_buffer_count": 210,
+        "flat_10_covered": 151,
+        "historical_p90_minutes": 37.0,
+        "historical_p90_covered": 197
+      }
+    },
+    {
+      "date": "2024-12-22",
+      "training_rows": 3876,
+      "n": 215,
+      "tabpfn_mae_minutes": 4.345675065517541,
+      "baseline_mae_minutes": 4.223255813953489,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 6.1720930232558135,
+      "scheduled_hour_median_mae_minutes": 4.274418604651163,
+      "best_baseline_mae_minutes": 4.223255813953489,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 205,
+        "policy_covered": 206,
+        "policy_mean_minutes": 25.623255813953488,
+        "extra_buffer_count": 172,
+        "flat_10_covered": 186,
+        "historical_p90_minutes": 34.0,
+        "historical_p90_covered": 215
+      }
+    }
+  ],
+  "full-features": [
+    {
+      "date": "2024-12-08",
+      "training_rows": 1192,
+      "n": 165,
+      "tabpfn_mae_minutes": 8.35799745620414,
+      "baseline_mae_minutes": 8.042424242424243,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 9.863636363636363,
+      "scheduled_hour_median_mae_minutes": 8.066666666666666,
+      "best_baseline_mae_minutes": 8.042424242424243,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 148,
+        "policy_covered": 149,
+        "policy_mean_minutes": 30.672727272727272,
+        "extra_buffer_count": 150,
+        "flat_10_covered": 132,
+        "historical_p90_minutes": 40.0,
+        "historical_p90_covered": 157
+      }
+    },
+    {
+      "date": "2024-12-15",
+      "training_rows": 2408,
+      "n": 212,
+      "tabpfn_mae_minutes": 9.314050828911608,
+      "baseline_mae_minutes": 9.660377358490566,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 9.268867924528301,
+      "scheduled_hour_median_mae_minutes": 9.61320754716981,
+      "best_baseline_mae_minutes": 9.268867924528301,
+      "tabpfn_beats_best_baseline": false,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 192,
+        "policy_covered": 194,
+        "policy_mean_minutes": 27.29245283018868,
+        "extra_buffer_count": 203,
+        "flat_10_covered": 151,
+        "historical_p90_minutes": 37.0,
+        "historical_p90_covered": 197
+      }
+    },
+    {
+      "date": "2024-12-22",
+      "training_rows": 3876,
+      "n": 215,
+      "tabpfn_mae_minutes": 4.0920345712294885,
+      "baseline_mae_minutes": 4.223255813953489,
+      "training_median_minutes": 3.0,
+      "note": "Retrospective holdout, not a live forecast.",
+      "service_median_mae_minutes": 6.1720930232558135,
+      "scheduled_hour_median_mae_minutes": 4.274418604651163,
+      "best_baseline_mae_minutes": 4.223255813953489,
+      "tabpfn_beats_best_baseline": true,
+      "requested_model_path": "v4_default",
+      "buffer": {
+        "q90_covered": 201,
+        "policy_covered": 203,
+        "policy_mean_minutes": 20.683720930232557,
+        "extra_buffer_count": 146,
+        "flat_10_covered": 186,
+        "historical_p90_minutes": 34.0,
+        "historical_p90_covered": 215
+      }
+    }
+  ]
+}

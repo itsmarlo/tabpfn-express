@@ -45,7 +45,7 @@ The file is ignored by version control. `OLLAMA_MODEL` and `OLLAMA_HOST` are opt
 No OpenAI key is required.
 
 ```bash
-# Lookup: exact calculation over the 800 recorded sample arrivals.
+# Lookup: exact calculation over the 4,322 recorded arrivals.
 uv run --no-editable bahn-agent data/rail.csv \
   "What was the average recorded arrival delay at Berlin Hbf?"
 
@@ -93,7 +93,7 @@ the plan and performs the calculation. The final
 answer is rendered from tool results; there is no second LLM call inventing numbers.
 No model-generated code is executed.
 
-TabPFN regression estimates numeric values. Classification uses `TabPFNClassifier`
+TabPFN regression returns the predictive median for absolute-error scoring. Classification uses `TabPFNClassifier`
 and returns probabilities when the CSV has a suitable categorical target. The rail
 demo uses regression: predicted minutes are not calibrated probabilities of delay.
 Before a hosted fit, the executor checks the selected target, task, feature count,
@@ -120,10 +120,18 @@ and dataset maintainer `piebro`. Preparation changes and the raw-file checksum
 are recorded in [rail_metadata.json](data/rail_metadata.json).
 
 - **Grain:** one observed, noncancelled ICE arrival per stop at Berlin Hbf.
-- **Context:** 800 sampled arrivals from December 1–23, 2024.
+- **Context:** 4,322 eligible arrivals before December 24 in the December 2024 archive, including one scheduled on November 30.
 - **Query:** 20 sampled arrivals on December 24, 2024, with outcomes hidden.
 - **Target:** changed arrival timestamp minus planned arrival timestamp, in minutes.
-- **Features:** service, scheduled hour/minute, weekday and day of month.
+- **Features:** service, scheduled hour/minute, weekday, day of month and four prior-week summaries.
+
+At midnight before each travel day, the agent can use the previous seven calendar
+days of observed service counts, median delays, shares of delays over 10 minutes
+and station-wide median delay at the scheduled hour. Preparation excludes trains
+whose changed arrival time reaches or crosses that midnight. Unseen services get
+a count of zero and missing statistics. Backtests rebuild features after masking
+each fold. The archive has no separate timestamp for when each update was received,
+so changed arrival time is our proxy for availability.
 
 These are retrospective predictions for a historical Christmas Eve. The dataset
 contains no live timetable, and the Santa story adds no fabricated train records.
@@ -146,43 +154,53 @@ It is never loaded by the agent. After generating a prediction JSON, score it wi
 uv run --no-editable python scripts/evaluate.py results/christmas_eve.json
 ```
 
-### TabPFN-4 results · December 25, 2026
+### What improved with TabPFN-4?
 
-On Christmas Eve, the agent recommended extra time for **17 of 20 trains**.
-Its buffers covered the same number of arrivals as the historical 90th percentile
-while allocating **9.2 fewer minutes per train** on average.
+We switched the point forecast from the mean to the median because the benchmark
+scores mean absolute error (MAE). Lower is better. Each row below uses the same
+test stops as the other rows in its column. The 118 original arrivals are a subset
+of the 592 arrivals on December 8, 15 and 22. Christmas Eve is separate.
 
-| Christmas Eve policy | Average buffer | Arrivals covered |
-|---|---:|---:|
-| Fixed 10 minutes | 10.0 min | 17/20 |
-| Historical 90th percentile | 27.0 min | 19/20 |
-| TabPFN-4 q90 with a 10-minute minimum | 17.8 min | 19/20 |
-
-That advantage did not hold across the three earlier dates. The model policy
-covered 112/118 arrivals with 31.50 minutes per train, while the historical
-90th percentile covered 116/118 with 30.35 minutes.
-
-For point predictions, lower mean absolute error (MAE) is better.
-
-| Sample | Arrivals | TabPFN-4 MAE | Training median MAE |
+| Configuration | Original 118 | All 592 | Christmas Eve 20 |
 |---|---:|---:|---:|
-| December 8, 15 and 22, 2024 combined | 118 | 9.77 min | 6.84 min |
-| December 24, 2024 holdout | 20 | 6.77 min | 5.60 min |
+| Original sample, mean | 9.77 | — | 6.77 |
+| Original sample, median | 7.03 | 7.34 | **5.35** |
+| Expanded history, median | 6.95 | **7.10** | 6.15 |
+| Expanded history, median + prior week (CLI default) | 6.88 | 7.15 | 6.11 |
+| Best simple baseline with expanded history | **6.75** | 7.23 | 5.60 |
 
-TabPFN-4 beat all three simple baselines on December 15 alone.
-See [the full evaluation](LIVE_RESULTS.md) for individual folds, routing checks
-and limitations.
+**The expanded schedule-only model had the lowest MAE across all 592 stops.**
+Both expanded models beat the overall, service and hour medians on that group.
+The four historical features helped on the original 118 stops but raised MAE by
+0.05 minutes on the larger group. With only three dates, these small differences
+may not persist. The original median model won on the 20 Christmas Eve stops,
+which we revisited during development.
 
-Run a broader chronological check on December 8, 15 and 22 using all recorded
-arrivals on each day (40, 41 and 37 rows in the included sample):
+### Would Santa have had enough time?
+
+On Christmas Eve the default agent increased 12 of 20 buffers. It covered all
+20 delays while allocating 232 fewer minutes in total than the historical p90.
+The larger evaluation shows the trade-off between coverage and time reserved.
+
+| Policy | Christmas Eve covered | Mean minutes | All three earlier dates covered | Mean minutes |
+|---|---:|---:|---:|---:|
+| Fixed 10 minutes | 17/20 | 10.00 | 469/592 | 10.00 |
+| Training p90 rounded up | 19/20 | 32.00 | 569/592 | 36.75 |
+| Default TabPFN-4 q90, minimum 10 | 20/20 | 20.40 | 546/592 | 25.83 |
+
+[Full results and methodology](LIVE_RESULTS.md) · [Machine-readable experiments](benchmark_experiments.json)
+
+### Reproduce the comparisons
+
+Each command makes hosted predictions. By default the script scores the original
+40, 41 and 37 arrivals on each date. Add `--all` to any command for 165, 212 and
+215 arrivals instead. Omit `--eve` to skip the separate Christmas Eve evaluation.
 
 ```bash
-uv run --no-editable python scripts/backtest.py
+uv run --no-editable python scripts/backtest.py --sample --schedule-only --eve
+uv run --no-editable python scripts/backtest.py --schedule-only --eve
+uv run --no-editable python scripts/backtest.py --eve
 ```
-
-Each fold trains only on earlier recorded arrivals and reports TabPFN MAE against
-the same three simple baselines. This makes three additional hosted TabPFN calls
-and needs a token in `.env.local` or the environment.
 
 The CSV stays local for lookups and local LLM planning. Predictions send the
 selected feature columns and training target to the Prior Labs API.

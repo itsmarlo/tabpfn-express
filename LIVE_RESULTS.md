@@ -1,63 +1,82 @@
-# TabPFN-4 live evaluation · December 25, 2026
+# TabPFN-4 experiments · December 25, 2026
 
-The agent ran locally with Ollama `qwen3.5:latest` and the included rail CSV.
-The hosted regression runs used `tabpfn-client==0.11.4` with the explicit
-`v4_default` alias. Prior Labs may update the checkpoint behind that alias.
-[Full precision scores](benchmark_scores.json) include the requested model for each date.
+All three experiments used the hosted `v4_default` alias with `tabpfn-client==0.11.4`.
+The original mean results come from [the prior run](https://github.com/itsmarlo/tabpfn-express/blob/4bf5ef8/benchmark_scores.json).
+The alias can change over time. [Download all scores](benchmark_experiments.json)
+or [just the CLI default on the original stops](benchmark_scores.json).
 
-## Routing checks
+## Which change helped?
 
-Both historical questions used the lookup route. The mean delay was 8.975 minutes
-at Berlin Hbf and 29.3333 minutes for ICE 1008. Both the direct Christmas Eve
-prediction and the buffer question selected regression on `arrival_delay_minutes`.
-They scored identically on the same 20 masked rows, counted once below.
+The tables report mean absolute error in minutes, weighted by arrival count.
+Each training window ends before the day being scored. We first changed the
+point estimate to the median, then used every eligible earlier arrival in the
+December archive, then added four prior-week features. The three baselines use
+the same history as each model. Missing service or hour groups fall back to the
+overall training median.
 
-## Delay errors in minutes
+| Test stops | Model | TabPFN-4 | Overall median | Service median | Hour median |
+|---|---|---:|---:|---:|---:|
+| Original 118 | Sample mean | 9.77 | 6.84 | 11.45 | 6.91 |
+| Original 118 | Sample median | 7.03 | 6.84 | 11.45 | 6.91 |
+| Original 118 | Expanded median | 6.95 | 6.94 | 8.35 | 6.75 |
+| Original 118 | Expanded + prior week | 6.88 | 6.94 | 8.35 | 6.75 |
+| All 592 | Sample median | 7.34 | 7.18 | 10.28 | 7.32 |
+| All 592 | Expanded median | 7.10 | 7.23 | 8.31 | 7.24 |
+| All 592 | Expanded + prior week | 7.15 | 7.23 | 8.31 | 7.24 |
+| Christmas Eve 20 | Sample mean | 6.77 | 5.60 | 6.10 | 5.63 |
+| Christmas Eve 20 | Sample median | 5.35 | 5.60 | 6.10 | 5.63 |
+| Christmas Eve 20 | Expanded median | 6.15 | 5.60 | 8.10 | 5.65 |
+| Christmas Eve 20 | Expanded + prior week | 6.11 | 5.60 | 8.10 | 5.65 |
 
-Each fold uses only earlier arrivals. The service and scheduled-hour baselines
-fall back to the overall training median for unseen groups. Lower MAE is better.
+Switching to the median cut error by 28% on the original 118 stops.
+For the larger test, the expanded schedule-only configuration beat the best
+aggregate baseline by 1.9%. Adding prior-week features narrowed that lead to 1.2%.
 
-| December 2024 | Training | Held out | TabPFN-4 MAE | Overall median | Service median | Hour median |
+## Variation by date
+
+The first three rows cover all eligible arrivals on those dates. The December 24
+row uses the original 20 masked stops. The expanded baseline column shows the
+lowest of the three baseline errors for each date, chosen after scoring.
+
+| December 2024 | Sample / expanded training rows | Test rows | Sample median model | Expanded median model | With prior week | Best expanded baseline |
 |---|---:|---:|---:|---:|---:|---:|
-| Dec 8 | 212 | 40 | 10.95 | 5.65 | 14.89 | 5.38 |
-| Dec 15 | 445 | 41 | 10.04 | 10.37 | 10.59 | 10.49 |
-| Dec 22 | 717 | 37 | 8.18 | 4.22 | 8.70 | 4.59 |
-| Dec 24 | 800 | 20 | 6.77 | 5.60 | 6.10 | 5.63 |
+| Dec 8 | 212 / 1,192 | 165 | 8.83 | 8.02 | 8.36 | 8.04 |
+| Dec 15 | 445 / 2,408 | 212 | 9.53 | 9.17 | 9.31 | 9.27 |
+| Dec 22 | 717 / 3,876 | 215 | 4.03 | 4.35 | 4.09 | 4.22 |
+| Dec 24 | 800 / 4,322 | 20 | 5.35 | 6.15 | 6.11 | 5.60 |
 
-Across the first 118 arrivals, row-weighted MAE was 9.77 minutes for TabPFN-4
-and 6.84 for the overall median. December 24 is a separate holdout.
+The original 118 stops are included in the 592. The latter are three dates
+at one station, so consecutive trains can share a disruption. We inspected
+Christmas Eve throughout development. A new period is needed to assess how
+well any selected configuration generalizes.
 
 ## Buffer decisions
 
-An arrival is covered when its recorded delay fits within the allocated time.
-The model policy rounds each predicted q90 up to whole minutes and allows at
-least 10 minutes. Historical p90 uses the rounded-up 90th percentile of earlier
-delays for every train on the date.
+The agent takes the greater of 10 minutes and the rounded-up predicted q90.
+Coverage counts delays within the allocated time. Historical p90 uses the
+rounded-up 90th percentile of each fold's earlier observations.
 
-| Date | Fixed 10 min covered | Historical p90 covered | Historical minutes | Model policy covered | Model mean minutes |
-|---|---:|---:|---:|---:|---:|
-| Dec 8 | 33/40 | 40/40 | 30 | 39/40 | 36.18 |
-| Dec 15 | 29/41 | 39/41 | 31 | 38/41 | 31.07 |
-| Dec 22 | 32/37 | 37/37 | 30 | 35/37 | 26.92 |
-| Dec 24 | 17/20 | 19/20 | 27 | 19/20 | 17.80 |
+| Policy | Earlier 592 covered | Mean minutes | Dec 24 covered | Mean minutes |
+|---|---:|---:|---:|---:|
+| Fixed 10 minutes | 469 | 10.00 | 17 | 10.00 |
+| Expanded historical p90 | 569 | 36.75 | 19 | 32.00 |
+| Sample median model | 556 | 30.20 | 19 | 17.80 |
+| Expanded median model | 556 | 28.36 | 20 | 21.60 |
+| Expanded + prior week | 546 | 25.83 | 20 | 20.40 |
 
-On Christmas Eve the agent increased 17 buffers and allocated 184 fewer minutes
-in total than historical p90 at equal coverage. Across the earlier folds it
-allocated more time on average and covered four fewer arrivals. These small
-samples do not establish a general advantage or calibrated q90 coverage.
+On the 592 arrivals, the extra features reduced mean allocated time by
+2.53 minutes per train and left 10 additional delays uncovered. These
+quantiles have no separate calibration. The retrospective data excludes
+cancellations and uses archived changed arrival times as outcome proxies.
 
-Run the same checks with:
+## Reproduction and agent checks
 
-```bash
-uv run --no-editable bahn-agent data/rail.csv \
-  "What was the average recorded arrival delay at Berlin Hbf?"
-uv run --no-editable bahn-agent data/rail.csv \
-  "Which Christmas Eve trains need extra delivery buffer?" \
-  --output results/buffer_decision.json
-uv run --no-editable python scripts/evaluate.py results/buffer_decision.json
-uv run --no-editable python scripts/backtest.py
-```
+See the [README commands](README.md#reproduce-the-comparisons).
+In the experiment JSON, `median`, `expanded` and `features` use the original
+stops plus Christmas Eve. The `full-` prefix selects all arrivals on the
+three earlier dates. The original 800 training IDs are in
+[original_sample_ids.csv](data/original_sample_ids.csv).
 
-The rail data contains archived changed times rather than independently verified
-final arrival times. Cancellations are excluded. None of these rows are live 2026
-trains.
+The CLI used local Ollama `qwen3.5:latest`. Berlin Hbf and ICE 1008 routed to
+lookups. Their means changed from 8.975 and 29.333 minutes to 9.972 and 12.826
+after expansion. Both prediction prompts target `arrival_delay_minutes`.
