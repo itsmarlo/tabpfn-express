@@ -8,7 +8,7 @@ import httpx
 import pandas as pd
 import pyarrow.parquet as pq
 
-from predictive_agent.rail_data import FEATURES, TARGET, prepare_rail
+from predictive_agent.rail_data import FEATURES, TARGET, add_history, prepare_rail
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = (
@@ -61,7 +61,9 @@ def main():
     query[["stop_id", TARGET]].to_csv(ROOT / "data/rail_holdout_truth.csv", index=False)
     hidden = query.copy()
     hidden[TARGET] = float("nan")
-    pd.concat([train, hidden], ignore_index=True).to_csv(ROOT / "data/rail.csv", index=False)
+    add_history(pd.concat([train, hidden], ignore_index=True)).to_csv(
+        ROOT / "data/rail.csv", index=False
+    )
     metadata = {
         "source": "piebro/deutsche-bahn-data; original data: Deutsche Bahn Timetables API",
         "source_url": URL,
@@ -84,7 +86,7 @@ def main():
         "changes": "Station/type filtering, cancellation/missing timestamp exclusion, stop-ID "
         "deduplication, scheduled-hour/minute, weekday and day-of-month derivation, "
         "full earlier history, deterministic Christmas Eve "
-        "sampling, query outcome masking. Truth is stored separately for evaluation.",
+        "sampling, query outcome masking, prior seven-day service and hour summaries. Truth is stored separately for evaluation.",
         "limitations": "Retrospective backtest, not live data. Changed timestamps are archived "
         "API observations, not independently verified final arrivals. One station, "
         "one month, selected observed noncancelled stops; not representative of "

@@ -10,6 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 from predictive_agent.agent import Plan, records
 from predictive_agent.rail_data import FEATURES as RAIL_FEATURES
+from predictive_agent.rail_data import SCHEDULE
 
 SYSTEM = """You plan questions over ONE table. Return only a JSON plan matching the schema.
 Choose lookup when recorded values answer the question (even if it says 'predict'
@@ -36,7 +37,7 @@ predictions leave it null. If no suitable missing-target query rows exist, ask f
 
 For rail data with arrival_delay_minutes: estimate minutes using regression with target
 arrival_delay_minutes. Features must be service, scheduled_hour, scheduled_minute,
-weekday, day_of_month. Station and month are constant in the included sample.
+weekday, day_of_month. The executor adds available prior-week summaries.
 Questions about which held-out trains need extra delivery buffer are predictions of
 arrival delay. The executor turns model quantiles into a buffer decision report.
 Do not use stop_id, travel_date or scheduled_arrival as model features.
@@ -136,8 +137,8 @@ class OllamaPlanner:
             # sometimes adds a target filter that can discard those rows.
             filters = [item for item in plan.filters if item.column != plan.target]
             updates = {"filters": filters}
-            if plan.target == "arrival_delay_minutes" and set(RAIL_FEATURES).issubset(data.columns):
-                updates["features"] = RAIL_FEATURES
+            if plan.target == "arrival_delay_minutes" and set(SCHEDULE).issubset(data.columns):
+                updates["features"] = [c for c in RAIL_FEATURES if c in data.columns]
             plan = plan.model_copy(update=updates)
         return plan
 

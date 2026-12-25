@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from predictive_agent.agent import Plan
 from predictive_agent.evaluation import evaluate_result
 from predictive_agent.prediction import predict
-from predictive_agent.rail_data import FEATURES, TARGET
+from predictive_agent.rail_data import FEATURES, SCHEDULE, TARGET, add_history
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLD_DATES = ("2024-12-08", "2024-12-15", "2024-12-22")
@@ -21,6 +21,7 @@ def main() -> None:
     parser.add_argument("--sample", action="store_true", help="Use original 800-row history")
     parser.add_argument("--all", action="store_true", help="Score every arrival on fold dates")
     parser.add_argument("--eve", action="store_true", help="Include the separate Dec 24 holdout")
+    parser.add_argument("--schedule-only", action="store_true", help="Disable historical features")
     args = parser.parse_args()
     load_dotenv(ROOT / ".env.local", override=False)
     source = pd.read_csv(ROOT / "data/rail.csv")
@@ -47,11 +48,13 @@ def main() -> None:
         masked = heldout.copy()
         masked[TARGET] = float("nan")
         fold_data = pd.concat([history, masked], ignore_index=True)
+        if not args.schedule_only:
+            fold_data = add_history(fold_data)
         plan = Plan(
             route="prediction",
             reason="Chronological held-out evaluation",
             target=TARGET,
-            features=FEATURES,
+            features=SCHEDULE if args.schedule_only else FEATURES,
             task="regression",
         )
         prediction = predict(fold_data, plan)
