@@ -1,0 +1,570 @@
+{
+  "buffer": {
+    "route": "prediction",
+    "reason": "Question asks to identify trains needing buffer (held-out rows with missing arrival_delay_minutes) based on historical patterns.",
+    "plan": {
+      "route": "prediction",
+      "reason": "Question asks to identify trains needing buffer (held-out rows with missing arrival_delay_minutes) based on historical patterns.",
+      "filters": [
+        {
+          "column": "travel_date",
+          "op": "eq",
+          "value": "2024-12-24"
+        }
+      ],
+      "operation": "rows",
+      "column": null,
+      "target": "arrival_delay_minutes",
+      "features": [
+        "service",
+        "scheduled_hour",
+        "scheduled_minute",
+        "weekday",
+        "day_of_month",
+        "service_count_7d",
+        "service_median_7d",
+        "service_late_rate_7d",
+        "hour_median_7d"
+      ],
+      "task": "regression",
+      "compare_column": null
+    },
+    "answer": "TabPFN predicted arrival_delay_minutes for 20 rows using 4322 labelled rows. 12 trains need more than the standard 10-minute buffer under the model q90 planning rule.",
+    "backend": "TabPFN",
+    "point_estimate": "median",
+    "requested_model_path": "v4_default",
+    "training_rows": 4322,
+    "query_rows": 20,
+    "preflight": {
+      "task": "regression",
+      "training_rows": 4322,
+      "query_rows": 20,
+      "feature_columns": 9,
+      "query_missing_by_feature": {
+        "service": 0,
+        "scheduled_hour": 0,
+        "scheduled_minute": 0,
+        "weekday": 0,
+        "day_of_month": 0,
+        "service_count_7d": 0,
+        "service_median_7d": 0,
+        "service_late_rate_7d": 0,
+        "hour_median_7d": 0
+      },
+      "local_max_training_rows": 1000000,
+      "local_max_features": 20000,
+      "server_limits": "Validated by tabpfn-client for the selected hosted model"
+    },
+    "rows": [
+      {
+        "row_index": 4322,
+        "input": {
+          "stop_id": "4966825592039783790-2412232235-8",
+          "service": "ICE 907",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 00:53",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 0,
+          "scheduled_minute": 53,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 2.0,
+          "service_median_7d": 10.0,
+          "service_late_rate_7d": 0.5,
+          "hour_median_7d": 4.0
+        },
+        "predicted_value": 3.88717372233835,
+        "model_q10": -2.080729972708795,
+        "model_q90": 22.414261186948217
+      },
+      {
+        "row_index": 4323,
+        "input": {
+          "stop_id": "-2638916872742442629-2412240652-2",
+          "service": "ICE 1103",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 06:56",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 6,
+          "scheduled_minute": 56,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 5.0,
+          "service_median_7d": 2.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 0.5
+        },
+        "predicted_value": 1.6328400281654432,
+        "model_q10": -0.1967937191777871,
+        "model_q90": 7.609304116458258
+      },
+      {
+        "row_index": 4324,
+        "input": {
+          "stop_id": "3657485812275162603-2412240638-7",
+          "service": "ICE 1636",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 08:57",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 8,
+          "scheduled_minute": 57,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 6.0,
+          "service_median_7d": 1.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 1.0
+        },
+        "predicted_value": 1.1503483230196103,
+        "model_q10": -0.1600837405667832,
+        "model_q90": 8.167106520722962
+      },
+      {
+        "row_index": 4325,
+        "input": {
+          "stop_id": "-5904039450601184262-2412240553-6",
+          "service": "ICE 1008",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 09:53",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 9,
+          "scheduled_minute": 53,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 0.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 1.0
+        },
+        "predicted_value": 0.2439744361800269,
+        "model_q10": -0.3819785380958347,
+        "model_q90": 8.230809397316538
+      },
+      {
+        "row_index": 4326,
+        "input": {
+          "stop_id": "-6613161538024503824-2412240751-4",
+          "service": "ICE 93",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 09:53",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 9,
+          "scheduled_minute": 53,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 5.0,
+          "service_late_rate_7d": 0.1428571429,
+          "hour_median_7d": 1.0
+        },
+        "predicted_value": 3.867632580720022,
+        "model_q10": 0.06674303294833628,
+        "model_q90": 20.211189822589326
+      },
+      {
+        "row_index": 4327,
+        "input": {
+          "stop_id": "2573401781426066742-2412240543-14",
+          "service": "ICE 753",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 10:51",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 10,
+          "scheduled_minute": 51,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 2.0,
+          "service_late_rate_7d": 0.4285714286,
+          "hour_median_7d": 1.0
+        },
+        "predicted_value": -0.16498912256469112,
+        "model_q10": -4.214707738192283,
+        "model_q90": 24.393770189838655
+      },
+      {
+        "row_index": 4328,
+        "input": {
+          "stop_id": "-3398613810626775089-2412241049-2",
+          "service": "ICE 2501",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 10:58",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 10,
+          "scheduled_minute": 58,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 25.0,
+          "service_late_rate_7d": 0.5714285714,
+          "hour_median_7d": 1.0
+        },
+        "predicted_value": 5.698054174962498,
+        "model_q10": -1.3269016195912258,
+        "model_q90": 40.235240792558656
+      },
+      {
+        "row_index": 4329,
+        "input": {
+          "stop_id": "-5096032800673842604-2412240637-6",
+          "service": "ICE 934",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 10:59",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 10,
+          "scheduled_minute": 59,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 6.0,
+          "service_median_7d": 3.5,
+          "service_late_rate_7d": 0.1666666667,
+          "hour_median_7d": 1.0
+        },
+        "predicted_value": 3.2627571552875594,
+        "model_q10": -0.20289824827818848,
+        "model_q90": 12.962779855746248
+      },
+      {
+        "row_index": 4330,
+        "input": {
+          "stop_id": "-4310203737838801908-2412240627-14",
+          "service": "ICE 543",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 11:16",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 11,
+          "scheduled_minute": 16,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 6.0,
+          "service_late_rate_7d": 0.4285714286,
+          "hour_median_7d": 2.0
+        },
+        "predicted_value": 4.1140041223064,
+        "model_q10": -0.461539288947554,
+        "model_q90": 34.573861822680904
+      },
+      {
+        "row_index": 4331,
+        "input": {
+          "stop_id": "1095063947256724504-2412240756-4",
+          "service": "ICE 2806",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 11:42",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 11,
+          "scheduled_minute": 42,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 6.0,
+          "service_median_7d": 17.5,
+          "service_late_rate_7d": 0.5,
+          "hour_median_7d": 2.0
+        },
+        "predicted_value": 6.483244697435588,
+        "model_q10": 0.3153375901813753,
+        "model_q90": 36.37493000028718
+      },
+      {
+        "row_index": 4332,
+        "input": {
+          "stop_id": "-292788332521786029-2412241132-2",
+          "service": "ICE 950",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 11:42",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 11,
+          "scheduled_minute": 42,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 5.0,
+          "service_median_7d": 0.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 2.0
+        },
+        "predicted_value": 0.2735928860845931,
+        "model_q10": -0.23658920482419177,
+        "model_q90": 7.9886329062602215
+      },
+      {
+        "row_index": 4333,
+        "input": {
+          "stop_id": "-266279812582002025-2412241217-2",
+          "service": "ICE 373",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 12:26",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 12,
+          "scheduled_minute": 26,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": -2.0,
+          "service_late_rate_7d": 0.1428571429,
+          "hour_median_7d": 2.0
+        },
+        "predicted_value": -0.8726146521157183,
+        "model_q10": -2.8308678055603167,
+        "model_q90": 4.874732406533888
+      },
+      {
+        "row_index": 4334,
+        "input": {
+          "stop_id": "-6539604507256114562-2412240613-13",
+          "service": "ICE 94",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 13:53",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 13,
+          "scheduled_minute": 53,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 6.0,
+          "service_late_rate_7d": 0.4285714286,
+          "hour_median_7d": 2.5
+        },
+        "predicted_value": 4.497910100116021,
+        "model_q10": 0.08754255373369624,
+        "model_q90": 36.62647528138835
+      },
+      {
+        "row_index": 4335,
+        "input": {
+          "stop_id": "3385058391639482402-2412241021-13",
+          "service": "ICE 1711",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 14:13",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 14,
+          "scheduled_minute": 13,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 6.0,
+          "service_median_7d": 2.5,
+          "service_late_rate_7d": 0.1666666667,
+          "hour_median_7d": 2.0
+        },
+        "predicted_value": 1.4509722048615554,
+        "model_q10": -0.19637909472601756,
+        "model_q90": 24.445638137292132
+      },
+      {
+        "row_index": 4336,
+        "input": {
+          "stop_id": "9124848361923692803-2412241419-2",
+          "service": "ICE 375",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 14:28",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 14,
+          "scheduled_minute": 28,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": -2.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 2.0
+        },
+        "predicted_value": -1.340934783616289,
+        "model_q10": -3.1430618854783994,
+        "model_q90": 1.3117345445784174
+      },
+      {
+        "row_index": 4337,
+        "input": {
+          "stop_id": "6264673881775742533-2412241617-2",
+          "service": "ICE 377",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 16:26",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 16,
+          "scheduled_minute": 26,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": -2.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 3.0
+        },
+        "predicted_value": -0.8549925085066761,
+        "model_q10": -2.4722587545792347,
+        "model_q90": 5.595848945396805
+      },
+      {
+        "row_index": 4338,
+        "input": {
+          "stop_id": "4265255517751828639-2412241653-2",
+          "service": "ICE 752",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 17:02",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 17,
+          "scheduled_minute": 2,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 0.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 3.0
+        },
+        "predicted_value": 0.10920879676955053,
+        "model_q10": -1.405106077046776,
+        "model_q90": 4.410886109132443
+      },
+      {
+        "row_index": 4339,
+        "input": {
+          "stop_id": "9028525417583405518-2412241013-16",
+          "service": "ICE 370",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 17:30",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 17,
+          "scheduled_minute": 30,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 13.0,
+          "service_late_rate_7d": 0.7142857143,
+          "hour_median_7d": 3.0
+        },
+        "predicted_value": 6.227060880831341,
+        "model_q10": 0.08099801501100856,
+        "model_q90": 23.25944230703125
+      },
+      {
+        "row_index": 4340,
+        "input": {
+          "stop_id": "-2325958637038279218-2412241852-2",
+          "service": "ICE 1115",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 18:57",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 18,
+          "scheduled_minute": 57,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 2.0,
+          "service_late_rate_7d": 0.0,
+          "hour_median_7d": 2.0
+        },
+        "predicted_value": 2.245650132610786,
+        "model_q10": -0.20648964549745585,
+        "model_q90": 12.100628295866299
+      },
+      {
+        "row_index": 4341,
+        "input": {
+          "stop_id": "4083739950560377043-2412241246-14",
+          "service": "ICE 596",
+          "station": "Berlin Hbf",
+          "scheduled_arrival": "2024-12-24 20:32",
+          "travel_date": "2024-12-24",
+          "scheduled_hour": 20,
+          "scheduled_minute": 32,
+          "weekday": 1,
+          "day_of_month": 24,
+          "month": 12,
+          "arrival_delay_minutes": null,
+          "service_count_7d": 7.0,
+          "service_median_7d": 4.0,
+          "service_late_rate_7d": 0.4285714286,
+          "hour_median_7d": 3.0
+        },
+        "predicted_value": 2.4384994597983587,
+        "model_q10": -1.126130305976032,
+        "model_q90": 33.320035062893425
+      }
+    ],
+    "caveat": "Model estimates, not guarantees. q10/q90 are model quantiles, not calibrated coverage. No held-out quality evaluation was run in this request. Features must be known at prediction time and exclude outcome proxies."
+  },
+  "lookup": {
+    "route": "lookup",
+    "reason": "The question asks for the average of recorded arrival delays at a specific station, which is a direct aggregation of existing data.",
+    "plan": {
+      "route": "lookup",
+      "reason": "The question asks for the average of recorded arrival delays at a specific station, which is a direct aggregation of existing data.",
+      "filters": [
+        {
+          "column": "station",
+          "op": "eq",
+          "value": "Berlin Hbf"
+        }
+      ],
+      "operation": "mean",
+      "column": "arrival_delay_minutes",
+      "target": null,
+      "features": [],
+      "task": "regression",
+      "compare_column": null
+    },
+    "matched_rows": 4342,
+    "value": 9.971540953262378,
+    "answer": "mean(arrival_delay_minutes) = 9.97154 from recorded data."
+  },
+  "service": {
+    "route": "lookup",
+    "reason": "The question asks for the average of recorded values (arrival_delay_minutes) for a specific service (ICE 1008), which is a direct lookup operation.",
+    "plan": {
+      "route": "lookup",
+      "reason": "The question asks for the average of recorded values (arrival_delay_minutes) for a specific service (ICE 1008), which is a direct lookup operation.",
+      "filters": [
+        {
+          "column": "service",
+          "op": "eq",
+          "value": "ICE 1008"
+        }
+      ],
+      "operation": "mean",
+      "column": "arrival_delay_minutes",
+      "target": null,
+      "features": [],
+      "task": "regression",
+      "compare_column": null
+    },
+    "matched_rows": 24,
+    "value": 12.826086956521738,
+    "answer": "mean(arrival_delay_minutes) = 12.8261 from recorded data."
+  }
+}

@@ -1,0 +1,31 @@
+.stMainBlockContainer {max-width:1160px;padding:3.7rem 2rem 3rem}
+.hero {display:flex;align-items:center;background:#103e39;color:#fff9e6;border-radius:16px;overflow:hidden;position:relative;min-height:150px;padding:24px 32px}
+.hero div {position:relative;z-index:1}
+.hero h1 {font: bold clamp(28px,3.2vw,45px)/1.16 Georgia,serif;color:#fff9e6;padding:8px 0 10px;letter-spacing:-.03em}
+.hero strong {font: bold 12px monospace;letter-spacing:2px;color:#ffda8a}
+.hero span {font-size:14px;color:#d0e9df}
+.hero img {position:absolute;bottom:0;right:0;width:44%}
+.route {display:flex;gap:18px;align-items:center;background:#e1eee6;border-left:4px solid #22735c;border-radius:6px;padding:13px 18px;font-size:14px;color:#16473b}
+.route b {white-space:nowrap}
+[data-testid="stMetric"] {background:white;border:1px solid #dde4db;border-radius:12px;padding:12px 18px}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;font-weight:600}
+.board {overflow:auto;border-radius:12px;border:1px solid #dae3da;background:#fff}
+.board table {width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+.board th,.board td {text-align:right;padding:10px 14px;border:0;border-bottom:1px solid #e6ece5}
+.board th:first-child {text-align:left}
+.board thead {background:#164940;color:white}
+.board tbody tr:hover {background:#f1f7f3}
+.axis {min-width:170px;width:40%;text-align:center!important}
+.track {position:relative;height:20px;background:#f4f7f4;border-radius:6px}
+.track i {position:absolute;top:50%;transform:translate(-50%,-50%)}
+.track .band {background:#82c3ad;height:10px;border-radius:4px;transform:translateY(-50%)}
+.dot {background:#104c41;width:10px;height:10px;border-radius:50%}
+.tick,.zero {background:#bb2635;width:3px;height:20px}
+.zero {width:1px;background:#a2afa9}
+.track .recorded {background:#22213e;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);outline:1px solid white}
+.legend {display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;color:#175d48}
+.red,.Missed {color:#b32b37;font-weight:600}
+.ink {color:#22213e}
+.Covered {color:#166544}
+@media(max-width:850px){.hero img{width:32%}.hero div{max-width:70%}.route{align-items:start;flex-direction:column;gap:4px}}
+@media(max-width:640px){.stMainBlockContainer{padding:3.6rem 1rem 2rem}.hero{padding:18px}.hero img{display:none}.hero div{max-width:100%}.route b{white-space:normal}}

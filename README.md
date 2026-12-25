@@ -25,7 +25,39 @@ Santa studies the results. Then he adds some buffer time and calls the sleigh me
 Built for [Prior Labs Advent, day 10](https://platform.priorlabs.ai/advent/day/10).
 The story is fictional; the primary demo uses real historical Deutsche Bahn data.
 
-## Run it
+## Santa’s Railway Control Room
+
+Run the Streamlit app from the repository root with Python 3.12 or 3.13 and
+[uv](https://docs.astral.sh/uv/). The saved examples work without Ollama or an
+API key. The first command also refreshes older non-editable installations.
+
+```bash
+uv sync --frozen --python 3.12 --no-editable --reinstall-package bahncast
+uv run --frozen --no-editable streamlit run app.py --server.address 127.0.0.1
+```
+
+Open [the local control room](http://127.0.0.1:8501) or follow the terminal URL.
+
+1. Choose the Berlin Hbf average under **Ask the dispatcher**. The route explains
+   why pandas can answer from recorded delays. Expand the plan to see the filter.
+2. Select the Christmas Eve buffer question. The board ranks 20 masked arrivals
+   by planned buffer. Each green band spans TabPFN-4’s q10 to q90 estimates.
+   The dot marks the median and the red line marks the buffer, all in minutes.
+3. Move **Risk tolerance** from 0 (q90) toward 100 (median). The app blends
+   those two times, rounds up and keeps a 10-minute minimum. The slider changes
+   the plan without calling a model. Its value is not a probability.
+4. Click **Reveal actual outcomes** to join the separate holdout file by stop ID.
+   Diamonds show recorded delays. The saved run covers 20/20 at 0 and 17/20
+   at 100. Try other settings, hide outcomes again or download the current plan.
+   Only revealed downloads include recorded delays.
+
+**Saved run** replays [recorded agent responses](data/control_room.json) on
+the bundled December 2024 data. **Ask a new question…** runs the agent on
+the same CSV using the live setup below. Live predictions consume Prior Labs
+quota. Live refers to model execution, and the timetable remains historical.
+Keep the app local when using your credentials.
+
+## Live agent and CLI
 
 Requires Python 3.12 or 3.13, [uv](https://docs.astral.sh/uv/), and a running
 [Ollama](https://ollama.com/) instance. The local model makes the routing decision;
