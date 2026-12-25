@@ -8,7 +8,7 @@ import pandas as pd
 
 from predictive_agent.agent import Plan, records, require_columns, select
 
-# Broad local guardrails based on hosted TabPFN 3.5. The client checks the
+# Broad local guardrails for this application. The client checks the
 # selected model against current server limits before sending prediction data.
 MAX_TRAIN_ROWS = 1_000_000
 MAX_FEATURES = 20_000
@@ -19,7 +19,8 @@ def tabpfn_model(task: str):
         raise ValueError("Set TABPFN_TOKEN in .env.local before making predictions.")
     from tabpfn_client import TabPFNClassifier, TabPFNRegressor
 
-    return TabPFNClassifier() if task == "classification" else TabPFNRegressor()
+    estimator = TabPFNClassifier if task == "classification" else TabPFNRegressor
+    return estimator.create_default_for_version("v4")
 
 
 def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_model) -> dict:
@@ -127,6 +128,7 @@ def predict(data: pd.DataFrame, plan: Plan, model_factory: Callable = tabpfn_mod
     return {
         "answer": answer,
         "backend": "TabPFN",
+        "requested_model_path": getattr(model, "model_path", None),
         "training_rows": len(train),
         "query_rows": len(query),
         "preflight": {

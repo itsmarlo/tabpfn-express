@@ -29,7 +29,9 @@ The story is fictional; the primary demo uses real historical Deutsche Bahn data
 
 Requires Python 3.12 or 3.13, [uv](https://docs.astral.sh/uv/), and a running
 [Ollama](https://ollama.com/) instance. The local model makes the routing decision;
-the Prior Labs API runs TabPFN predictions.
+the Prior Labs API runs TabPFN-4 for both regression and classification.
+Prediction JSON records the requested model alias (`v4_default`).
+The published scores below used the previous server default and are unverified for v4.
 
 ```bash
 uv sync --python 3.12 --no-editable

@@ -43,4 +43,20 @@ def evaluate_result(result: dict, data: pd.DataFrame, truth: pd.DataFrame) -> di
     scores["tabpfn_beats_best_baseline"] = (
         scores["tabpfn_mae_minutes"] < scores["best_baseline_mae_minutes"]
     )
+    scores["requested_model_path"] = result.get("requested_model_path")
+    if all(row.get("model_q90") is not None for row in rows):
+        upper = np.array([row["model_q90"] for row in rows], dtype=float)
+        if not np.isfinite(upper).all():
+            raise ValueError("Scoring requires finite q90 estimates.")
+        buffers = np.maximum(10, np.ceil(upper))
+        historical = float(np.ceil(train[TARGET].quantile(0.9)))
+        scores["buffer"] = {
+            "q90_covered": int((joined <= upper).sum()),
+            "policy_covered": int((joined <= buffers).sum()),
+            "policy_mean_minutes": float(buffers.mean()),
+            "extra_buffer_count": int((buffers > 10).sum()),
+            "flat_10_covered": int((joined <= 10).sum()),
+            "historical_p90_minutes": historical,
+            "historical_p90_covered": int((joined <= historical).sum()),
+        }
     return scores

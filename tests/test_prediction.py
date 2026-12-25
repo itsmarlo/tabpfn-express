@@ -125,3 +125,11 @@ def test_prediction_rejects_filters_on_missing_target(data):
     )
     with pytest.raises(ValueError, match="filters cannot use"):
         predict(data, plan, model_factory=lambda _: Regressor())
+
+
+@pytest.mark.parametrize("task", ["classification", "regression"])
+def test_tabpfn_version(monkeypatch, task):
+    from predictive_agent.prediction import tabpfn_model
+
+    monkeypatch.setenv("TABPFN_TOKEN", "offline-test")
+    assert tabpfn_model(task).model_path == "v4_default"

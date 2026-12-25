@@ -23,6 +23,21 @@ def test_evaluation_scores_by_stop_id_and_uses_only_training_labels_for_baseline
     assert scores["baseline_mae_minutes"] == 4.5
     assert scores["training_median_minutes"] == 3.0
 
+    result["rows"][0]["model_q90"] = 10.2
+    result["rows"][1]["model_q90"] = 4.0
+    result["requested_model_path"] = "v4_default"
+    scores = evaluate_result(result, data, truth)
+    assert scores["requested_model_path"] == "v4_default"
+    assert scores["buffer"] == {
+        "q90_covered": 1,
+        "policy_covered": 2,
+        "policy_mean_minutes": 10.5,
+        "extra_buffer_count": 1,
+        "flat_10_covered": 2,
+        "historical_p90_minutes": 4.0,
+        "historical_p90_covered": 0,
+    }
+
 
 def test_evaluation_refuses_incomplete_prediction_sets():
     data = pd.DataFrame({"stop_id": ["old", "a"], "arrival_delay_minutes": [2.0, None]})
