@@ -51,9 +51,7 @@ def main():
     clean = prepare_rail(pd.concat(parts, ignore_index=True))
     boundary = "2024-12-24"
     history = clean.loc[clean["scheduled_arrival"] < boundary]
-    train = history.sample(n=min(800, len(history)), random_state=10).sort_values(
-        "scheduled_arrival"
-    )
+    train = history.copy()
     later = clean.loc[
         (clean["scheduled_arrival"] >= boundary) & (clean["scheduled_arrival"] < "2024-12-25")
     ]
@@ -85,7 +83,7 @@ def main():
         "query_end": query["scheduled_arrival"].max(),
         "changes": "Station/type filtering, cancellation/missing timestamp exclusion, stop-ID "
         "deduplication, scheduled-hour/minute, weekday and day-of-month derivation, "
-        "temporal split, deterministic "
+        "full earlier history, deterministic Christmas Eve "
         "sampling, query outcome masking. Truth is stored separately for evaluation.",
         "limitations": "Retrospective backtest, not live data. Changed timestamps are archived "
         "API observations, not independently verified final arrivals. One station, "
